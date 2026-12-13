@@ -1,0 +1,14 @@
+{
+  "version": "20261213_main12_v1",
+  "default_partition": "train",
+  "source": "20261213_v1",
+  "source_manifest_sha256": "d6f733237f3655d2f3b9e79d97f323474e326d68892f3ddc7eda042f37cea1f0",
+  "registry": "main13_20261117_869a0f5a",
+  "registry_sha256": "7d73caa4867e6bee472058fd8ad1d29b8b9c25140c64becf9d5faf45929a783d",
+  "metric_crs": "EPSG:32648",
+  "method": "minimum_geometry_distance + Kruskal MST + largest_absolute_edge_gap + largest_component",
+  "ties": "fail for ambiguous cut or largest component",
+  "post_quality_audit": true,
+  "reason": "Tập trung vào cụm địa lý lớn nhất trong mẫu tuyến đô thị.",
+  "limitation": "Quyết định hậu nghiệm có nguy cơ thiên lệch chọn mẫu và ảnh hưởng gián tiếp từ kiểm toán holdout. Không suy rộng toàn thành phố."
+}
