@@ -1,0 +1,84 @@
+column	type	group	description_vi
+observation_id	string	key	Khóa quan sát duy nhất, dùng nối hai bảng, không dùng làm biến dự báo.
+road_name	string	static	Tên đường OSM, có thể trùng giữa nhiều đoạn.
+direction_label	string	static	Tọa độ đầu và cuối tuyến theo chiều đi, kinh độ và vĩ độ tính bằng độ.
+local_date	date	calendar	Ngày lịch tại TP.HCM, YYYY-MM-DD.
+day_of_week	int	calendar	Thứ ISO, 1 là thứ Hai và 7 là Chủ nhật.
+time_slot	time	calendar	Giờ theo lịch địa phương HH:MM, cách 5 phút.
+segment_length_m	float	static	Chiều dài tuyến tính bằng mét.
+road_type	string	static	Phân loại đường từ OSM, mixed nếu hỗn hợp.
+lanes_mean	float	static	Số làn trung bình theo chiều dài phần đã biết khi đủ độ phủ.
+junction_count	int	static	Số nút giao trên tuyến theo quy tắc OSM.
+signal_count	int	static	Số vị trí đèn tín hiệu được ghi nhận theo hướng tuyến.
+current_speed_kmh	float	traffic	Tốc độ hiện tại, km/h, trung bình điều hòa có trọng số chiều dài.
+precipitation_mm	float	weather	Lượng giáng thủy Open-Meteo trong cửa sổ đo, mm. Các mốc có thể dùng chung cửa sổ.
+weather_code	int	weather	Mã trạng thái thời tiết WMO, biến phân loại.
+ci	float	traffic	Chỉ số suy giảm tốc độ tương đối sau kiểm định, từ 0 đến 1.
+absolute_speed_coverage	float	quality	Tỷ phần chiều dài có tốc độ tuyệt đối hợp lệ.
+accepted_direction_coverage	float	quality	Tỷ phần chiều dài được chấp nhận về hướng nguồn.
+calibration_status	string	quality	Trạng thái hiệu chuẩn đối chiếu thực địa.
+ci_policy_resolution_used	bool	quality	Có sử dụng quy tắc phân giải xung đột tốc độ tương đối.
+ci_raw	float	diagnostic	CI trước cổng chất lượng. Có thể trùng CI hoặc có giá trị khi CI bị chặn.
+ci_ready	bool	quality	Đúng khi có CI công bố.
+ci_status	string	quality	Trạng thái CI sau kiểm định.
+closure_status	string	quality	Trạng thái xác định đóng đường từ các khoảng nguồn.
+collection_kind	string	provenance	Loại phiên thu theo lịch.
+day_type	string	calendar	weekday từ thứ Hai đến thứ Sáu, weekend cho thứ Bảy và Chủ nhật.
+direction_id	string	key	Chiều A_TO_B hoặc B_TO_A trong đoạn.
+direction_method	string	provenance	Phương pháp đối chiếu chiều OpenLR.
+footprint_method	string	provenance	Phương pháp xác định phạm vi hình học được ghép.
+freeflow_speed_kmh	float	traffic	Tốc độ thông thoáng tuyệt đối, km/h, nguồn hiện tại không cung cấp.
+geometry_association_coverage	float	quality	Tỷ phần chiều dài liên kết được với hình học nguồn.
+geometry_coverage	float	quality	Tỷ phần chiều dài được phủ hình học theo ETL.
+geometry_present_coverage	float	quality	Tỷ phần chiều dài có hình học nguồn hiện diện.
+graph_version	string	provenance	Phiên bản đồ thị tham chiếu OSM.
+interval_method	string	provenance	Quy tắc phân khoảng và xử lý xung đột.
+junction_known_count	int	static	Số nút giao xác định được từ dữ liệu có sẵn.
+junction_method	string	provenance	Phương pháp đếm nút giao.
+junction_status	string	static	Trạng thái thông tin nút giao.
+lane_status	string	static	Trạng thái xác minh dữ liệu làn đường.
+lanes_known_coverage	float	static	Tỷ phần chiều dài có thông tin làn.
+lanes_known_only_mean	float	static	Số làn trung bình theo chiều dài chỉ xét các cạnh có thông tin.
+lanes_max	int	static	Số làn lớn nhất đã biết.
+lanes_min	int	static	Số làn nhỏ nhất đã biết.
+length_m	float	static	Chiều dài từ bảng đặc trưng tĩnh, mét.
+model_ready	bool	quality	Điều kiện sẵn sàng của ETL cũ, phụ thuộc CI và các biến đồng hành.
+model_status	string	quality	Trạng thái theo quy tắc model_ready cũ.
+name_coverage	float	static	Tỷ phần chiều dài có thông tin tên đường.
+needs_review	bool	quality	Có mã lý do cần rà soát, không đồng nghĩa mọi phép đo đều hỏng.
+oneway	bool	static	Cờ một chiều của đường theo OSM.
+paired_speed_coverage	float	quality	Tỷ phần chiều dài có cặp tốc độ, không cung cấp trong cấu hình này.
+physical_segment_id	string	key	Mã đoạn vật lý của registry, không tự suy ra hai chiều cùng đường.
+precipitation_interval_seconds	float	weather	Độ dài cửa sổ giáng thủy, giây.
+precipitation_window_end	datetime	weather	Kết thúc cửa sổ giáng thủy, ISO 8601 có múi giờ.
+precipitation_window_start	datetime	weather	Bắt đầu cửa sổ giáng thủy, ISO 8601 có múi giờ.
+processing_policy_sha256	string	provenance	SHA-256 của chính sách xử lý, có thể thiếu khi bỏ lỡ mốc.
+processing_run_id	string	provenance	Mã lần chạy xử lý nội bộ, khác GitHub run ID.
+quality_reason_codes	codes	quality	Danh sách mã chất lượng phân tách bằng dấu chấm phẩy, rỗng nếu không có mã.
+reference_complete	bool	quality	Trạng thái đầy đủ dữ liệu tham chiếu theo ETL.
+registry_version	string	provenance	Phiên bản danh mục tuyến.
+review_status	string	quality	Trạng thái phê duyệt hướng tuyến.
+road_closure	bool	traffic	Cờ đóng đường, rỗng khi chưa xác định.
+scheduled_at	datetime	calendar	Thời điểm dự kiến thu, ISO 8601 có múi giờ, không phải lúc dữ liệu sẵn sàng.
+schema_version	string	provenance	Phiên bản schema quan sát.
+scientific_release	bool	quality	Cờ phát hành khoa học của ETL, chưa có hiệu chuẩn độc lập.
+segment_direction_id	string	key	Mã đoạn có hướng, ghép segment_id và direction_id bằng hai dấu gạch dưới.
+segment_id	string	key	Mã đoạn đường trong registry.
+signal_known_count	int	static	Số vị trí đèn tín hiệu đã xác định.
+signal_method	string	provenance	Quy tắc đếm tín hiệu theo chiều.
+signal_reason_codes	codes	static	Mã lý do chất lượng dữ liệu đèn tín hiệu, rỗng nếu không có mã.
+signal_status	string	static	Trạng thái ánh xạ đèn tín hiệu.
+source_contract_version	string	provenance	Phiên bản hợp đồng nguồn.
+source_snapshot_id	string	provenance	Mã snapshot raw của mốc, có thể thiếu khi bỏ lỡ mốc.
+speed_method	string	provenance	Phương pháp tổng hợp tốc độ tuyệt đối.
+speed_source_product	string	provenance	Sản phẩm nguồn lưu lượng giao thông.
+static_feature_version	string	provenance	Mã băm của bản ghi đặc trưng tĩnh.
+static_path_id	string	key	Mã đường dẫn trong dữ liệu tĩnh.
+study_id	string	provenance	Mã nghiên cứu.
+target_method	string	provenance	Phương pháp tính CI gốc của ETL, không quy định nhãn ML.
+target_valid_coverage	float	quality	Tỷ phần chiều dài hợp lệ để tính CI.
+technical_status	string	quality	Trạng thái kỹ thuật của phép ghép và xử lý.
+time_slot_kind	string	provenance	Loại mốc thời gian thu.
+weather_gap_s	float	quality	Độ lệch thời gian giữa mốc và thời tiết, giây.
+weather_grid_distance_m	float	quality	Khoảng cách tới ô lưới thời tiết, mét.
+weather_valid_at	datetime	weather	Thời điểm hiệu lực của thời tiết, ISO 8601 có múi giờ, không đảm bảo đã nhận dữ liệu.

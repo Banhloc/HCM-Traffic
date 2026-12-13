@@ -1,5 +1,44 @@
 # HCM-Traffic
 
+## Monorepo và luồng dữ liệu
+
+| Thành phần | Phụ trách | Môi trường và dependency |
+|---|---|---|
+| Collector và ETL hiện hành trong `src/`, `scripts/`, `config/`, Worker và Actions | Kiên quản lý vận hành | `.venv`, `requirements.txt` và package riêng của Worker |
+| `analysis/` | Huỳnh Chí Kiên · pipeline và phân tích | `.venv-analysis`, `requirements-analysis.txt` |
+| `modeling/` | Nguyễn Gia Hiển · ML và đánh giá | `.venv-modeling` và dependency trong modeling |
+| `dashboard/` | Nguyễn Hữu Bảo Lộc · dashboard, báo cáo, trình bày | `.venv-dashboard` hoặc môi trường JS riêng và lockfile trong dashboard |
+| `docs/` | Tài liệu chung, cùng rà soát | Markdown |
+
+Modeling và dashboard sẽ được thêm khi có sản phẩm đầu tiên. Không di chuyển collector. Worker và Actions → thu thập và ETL → snapshot nguồn Phase 1 → chọn 12 hướng ở Phase 1B → train riêng cho phân tích, ML và dashboard → khóa phương pháp → đánh giá cuối, tổng hợp báo cáo và trình bày. Không nhập phụ thuộc phân tích vào collector. Workflow thu chỉ nhận lịch hoặc dispatch. Không thêm trigger push/PR cho live capture, không gọi dispatch hay deploy từ mã downstream.
+
+Nhánh tích hợp hiện tại là `feat/phase1b-study-scope`. Quy ước tiếp theo gồm `feat/data-analysis-pipeline` (Kiên), `feat/ml-experiments` (Hiển) và `feat/dashboard-report` (Lộc). Mọi PR phải chọn **kienhuynh22/HCM-Traffic → master** làm base, ghi phạm vi, phiên bản và cách kiểm thử. Kiên phát hành dữ liệu riêng theo phiên bản, Lộc và Hiển xác minh checksum trước khi tích hợp. Thống nhất thay đổi split với Kiên trước thực nghiệm.
+
+## Phase 1B · Phạm vi chính thức từ 14/12/2026
+
+**Chỉ sử dụng 20261213_main12_v1** cho toàn bộ phân tích, ML/DL, dashboard và báo cáo. Mặc định đọc `data/processed/20261213_main12_v1/train/` theo [study_scope.json](analysis/study_scope.json). 12 hướng, 8 đường, 37 mốc, 24 ngày có phiên, 10.656 dòng. Không có tập bổ sung. Snapshot 20261213_v1 chỉ để truy xuất và tái lập. Không dùng registry main12 đời cũ hoặc các gói cũ.
+
+- Kiên quản lý pipeline, EDA, thống kê và kiểm soát leakage. A phụ trách dashboard, báo cáo và slide. B chọn câu hỏi, nhãn, đặc trưng chuyên biệt và đánh giá ML trên phạm vi đã khóa. Chưa ấn định target hay forecast origin.
+- Hai ZIP train được bàn giao riêng theo [phân công và lịch DS111](docs/PHAN_CONG_CONG_VIEC_DS111.md). Train 19/11–03/12. Giữ riêng validation 04–09/12 và restricted/test 10–13/12. Không random split, không dùng thống kê holdout để chọn phương pháp. Thư mục restricted là cách ly logic.
+- [Kiến trúc và phương pháp chọn tuyến](docs/PIPELINE_DS111.md) ghi nhận quyết định hậu nghiệm, rủi ro selection bias và giới hạn suy rộng. Đã dừng sau Phase 1B để review. Chưa triển khai Phase 2A.
+
+### Tái lập trên Windows với Python 3.11
+
+Yêu cầu snapshot nguồn đã xác minh ở data/processed/20261213_v1 và paths.json của registry main13 theo cấu hình. Nếu thiếu nguồn, xem [quy trình Phase 1](analysis/phase1/README.md). Không chạy collector để tái lập phạm vi.
+
+```powershell
+python -m venv .venv-analysis
+.\.venv-analysis\Scripts\python.exe -m pip install -r requirements-analysis.txt
+.\.venv-analysis\Scripts\python.exe -B analysis/scope.py
+.\.venv-analysis\Scripts\python.exe -B analysis/main12.py
+.\.venv-analysis\Scripts\python.exe -B analysis/test_main12.py -v
+.\.venv-analysis\Scripts\python.exe -B analysis/plot_scope.py
+```
+
+Các bước dựng dữ liệu kiểm tra checksum nguồn và dừng nếu bản phát hành khác bản đã có. Không ghi đè snapshot. Giữ analysis/locked_at.txt làm thời điểm khóa. Mỗi phân vùng có calendar_grid.csv tách biệt với phép đo. Các cột collector13_raw_* luôn thuộc collector nguồn.
+
+Xem [từ điển 83 cột](analysis/phase1/dictionary.tsv). Các phần tiếp theo dành cho vận hành collector. Lộc và Hiển chỉ cần gói train riêng và không cần cấu hình thu thập.
+
 ## Project Overview
 
 HCM-Traffic is a Python baseline for collecting and processing urban traffic congestion data for exploratory analysis and dashboards. It produces reproducible observations for configured, directed road segments.

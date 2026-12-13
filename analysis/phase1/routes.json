@@ -1,0 +1,54 @@
+{
+  "P_02f9623ed78e8069__A_TO_B": {
+    "length_m": 1133.6598185293876,
+    "road_name": "Phan Văn Trị"
+  },
+  "P_0bad8a9895009e1d__B_TO_A": {
+    "length_m": 847.1185829964119,
+    "road_name": "Điện Biên Phủ"
+  },
+  "P_0f0190d731b07ef2__B_TO_A": {
+    "length_m": 1007.3952192070016,
+    "road_name": "Lê Quý Đôn"
+  },
+  "P_11666713f65b317a__B_TO_A": {
+    "length_m": 898.630900138344,
+    "road_name": "Nguyễn Oanh"
+  },
+  "P_26bd66c55e6c06d9__A_TO_B": {
+    "length_m": 1212.5751285375416,
+    "road_name": "Trường Chinh"
+  },
+  "P_33602c62b6863614__A_TO_B": {
+    "length_m": 808.7147741959275,
+    "road_name": "Quang Trung"
+  },
+  "P_5670ec862ff9229e__A_TO_B": {
+    "length_m": 1054.0790645761438,
+    "road_name": "Phan Văn Hớn"
+  },
+  "P_9f5324585f66009d__A_TO_B": {
+    "length_m": 892.6340439258423,
+    "road_name": "Nguyễn Oanh"
+  },
+  "P_abac405f60a02b79__B_TO_A": {
+    "length_m": 1078.8662950270202,
+    "road_name": "Nguyễn Oanh"
+  },
+  "P_c11579b9024f9a15__A_TO_B": {
+    "length_m": 1047.5451545884025,
+    "road_name": "Điện Biên Phủ"
+  },
+  "P_d430b5182ed20151__A_TO_B": {
+    "length_m": 1017.500558962676,
+    "road_name": "Đường Trương Định"
+  },
+  "P_d8b76248c15cd1e0__A_TO_B": {
+    "length_m": 1027.6108426151295,
+    "road_name": "Quang Trung"
+  },
+  "P_f6e38c71be45bf35__A_TO_B": {
+    "length_m": 1086.8374607220487,
+    "road_name": "Nguyễn Văn Lượng"
+  }
+}
