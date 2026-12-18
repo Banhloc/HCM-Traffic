@@ -1,4 +1,4 @@
-# Thiết kế dashboard – v1 (Phase 2A thiết kế, Phase 2B dựng)
+# Thiết kế dashboard – v2 (Phase 2A thiết kế, Phase 2B dựng v1, Phase 3B.1 nâng cấp v2)
 
 Phụ trách: Nguyễn Hữu Bảo Lộc · Dữ liệu: `phase2a_A_main12_train_20261213_v1.zip` (quan sát) và `phase2b_A_eda_train_20261213_v1.zip` (kỳ vọng KPI, bảng mưa) · **Train · 14 ngày** (19/11–03/12/2026, thiếu 23/11), 12 hướng, 6.216 khóa
 
@@ -10,7 +10,7 @@ Phụ trách: Nguyễn Hữu Bảo Lộc · Dữ liệu: `phase2a_A_main12_train
 | Script đọc thẳng hai file ZIP | Không cần giải nén. Script kiểm tra hash trước khi dựng, nên không thể dựng dashboard trên dữ liệu bị sửa. Giá trị được nhúng ở độ chính xác gốc để so trung bình chưa làm tròn. |
 | Python 3.11+, `pandas`, `plotly` | Trùng với môi trường phân tích của nhóm. |
 
-**Quy tắc GitHub:** file `dashboard_train.html` nhúng dữ liệu từng quan sát nên **chỉ dùng nội bộ, không commit**. Trên nhánh `feat/dashboard-report` (thư mục `dashboard/`) chỉ đưa lên `tao_dashboard.py`, `khung_dashboard.html`, `requirements.txt`, `README.md`, `.gitignore` và tài liệu này. `dashboard/.gitignore` đã chặn `*.html` (trừ `khung_dashboard.html`), `dau_vao/`, `*.zip`, `*.csv`.
+**Quy tắc GitHub:** file `dashboard_train.html` nhúng dữ liệu từng quan sát nên **chỉ dùng nội bộ, không commit**. Trên nhánh `feat/dashboard-report` (thư mục `dashboard/`) chỉ đưa lên `tao_dashboard.py`, `kiem_thu_ml.py`, `khung_dashboard.html`, `requirements.txt`, `README.md`, `.gitignore` và tài liệu này. `dashboard/.gitignore` đã chặn `*.html` (trừ `khung_dashboard.html`), `dau_vao/`, `*.zip`, `*.csv`.
 
 Chạy:
 
@@ -96,7 +96,8 @@ Ký hiệu:
 | B8 | Bảng lý do thiếu | `tables/missing_counts.csv` | – | Đọc sẵn từ gói | 6.216 | qc_block, raw_withheld, resource_or_input_missing, missed |
 | B9 | Bảng ngoại lệ phiên thu | `tables/exceptions.csv` | – | Đọc sẵn từ gói | 12 khóa mỗi mốc | Raw mô tả collector gốc 13 hướng |
 | B11 | Đối chiếu KPI | `dashboard.csv`, `tables/by_type.csv` gói 2B | như K2, K3, B2 | Chạy lại đúng hàm lọc và KPI với bộ lọc của từng dòng kỳ vọng | N, n, trung bình chưa làm tròn; đạt khi \|chênh\| < 1e-9 | Có dòng rỗng (N = 0 → không có dữ liệu) và dòng đặt lại (6.216 / 5.948 / 5.840 / 6.164 / 5.791) |
-| B10 | Kết quả mô hình | `dau_vao/ml/*.csv` của Hiển | – | MAE theo mốc và theo hướng | Số mẫu đánh giá | Tập `test` bị ẩn cho đến khi chạy với `--cho-phep-test` |
+| B10 | Mô hình (CV train) | `manifest.json`, `chi_so.csv`, `du_doan.csv` (ML CSV v1) của Hiển | 3.148 khóa OOF có nhãn CI hợp lệ tại t+15 | Bảng điểm theo kịch bản: MAE, RMSE gộp, MAE cân bằng ngày, MAE từng fold, độ phủ, số dòng dự phòng; thực tế so với dự báo; MAE theo hướng | n/3.148 mỗi mô hình, fold 1.179/1.175/794 | Tách t−5/t−10; chỉ nhận `train_oof`, sai một điều kiện là từ chối cả bộ; chưa có OOF thì ghi "Đang chờ OOF"; không áp dụng bộ lọc chung |
+| B12 | Phát hiện EDA | `figures/*.png` gói 2B | – | Hình tĩnh đã kiểm checksum | Ghi nguồn và "train 14 ngày" dưới tiêu đề | Không nhúng ảnh ngoài gói |
 
 **Không làm** (theo README_A và PHASE_2A mục 7):
 - Không gộp theo tên đường.
@@ -110,7 +111,5 @@ Ký hiệu:
 ## 5. Phạm vi dữ liệu và cập nhật
 
 - Chỉ dùng train. Dashboard toàn kỳ, 24 ngày, chỉ cập nhật sau khi đánh giá test xong và Kiên mở toàn bộ dataset.
-- Hình EDA: đặt file PNG vào `dau_vao/eda/`. Kết quả ML: đặt `chi_so.csv` và `du_doan.csv` vào `dau_vao/ml/`, định dạng như sau:
-  - `chi_so.csv`: `mo_hinh,tap,chi_so,gia_tri`
-  - `du_doan.csv`: `mo_hinh,tap,segment_direction_id,local_date,time_slot,y_that,y_du_doan`
-- Sau đó chạy lại script.
+- Hình EDA lấy trực tiếp từ gói phase2b_A đã kiểm checksum, không đọc thư mục ảnh ngoài.
+- Kết quả ML: chỉ đặt bộ OOF train đã xác nhận manifest vào `dau_vao/ml/` của thư mục build riêng, đúng ba tệp `manifest.json`, `chi_so.csv`, `du_doan.csv` theo ML CSV v1 (đặc tả và thứ tự kiểm tra ở README.md). Sau đó chạy lại script. Không có tham số mở test.

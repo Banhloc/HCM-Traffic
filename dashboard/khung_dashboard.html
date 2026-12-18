@@ -109,7 +109,7 @@ code.raw { font-size: 12px; }
     <button role="tab" data-t="quality">Chất lượng dữ liệu</button>
     <button role="tab" data-t="kiem">Đối chiếu KPI</button>
     <button role="tab" data-t="eda">Phát hiện EDA</button>
-    <button role="tab" data-t="ml">Kết quả mô hình</button>
+    <button role="tab" data-t="ml">Mô hình (CV train)</button>
     <button role="tab" data-t="list">Danh mục tuyến</button>
   </div>
 
@@ -191,7 +191,7 @@ code.raw { font-size: 12px; }
     </div>
   </section>
   <section class="panel" id="p-eda"><div id="eda"></div></section>
-  <section class="panel" id="p-ml"><div id="ml"></div></section>
+  <section class="panel" id="p-ml"><div class="note">Bộ lọc chung ở trên không áp dụng cho tab này; dùng nút kịch bản và ô chọn mô hình bên dưới.</div><div id="ml"></div><pre id="ml-json" hidden></pre></section>
   <section class="panel" id="p-list"><div class="card"><h2>Danh mục 12 hướng tuyến</h2>
     <p class="desc">Nối dữ liệu theo cặp tên đường và tọa độ hướng (direction_label), không theo tên đường. Hướng đi suy ra từ điểm đầu → điểm cuối.</p>
     <div id="tb-routes"></div></div></section>
@@ -397,8 +397,8 @@ function staticTables() {
   table('tb-exc', ['Ngày', 'Mốc', 'Raw', 'N', 'Thiếu tốc độ', 'Thiếu CI', 'Thiếu thời tiết'], D.ngoai_le_thu, [3, 4, 5, 6]);
   table('tb-routes', ['Mã ngắn', 'Đường', 'Hướng đi', 'segment_direction_id', 'Loại', 'Dài (m)', 'Làn TB', 'Nút giao', 'Đèn', 'Điểm đầu → cuối (kinh, vĩ độ)'],
     D.routes.map(r => [r.ma, r.ten, r.huong, `<code>${r.id}</code>`, r.loai, nf(r.dai), r.lan.toLocaleString('vi-VN'), r.nut, r.den, r.toa_do]), [5, 6, 7, 8]);
-  document.getElementById('eda').innerHTML = D.eda.length ? D.eda.map(e => `<div class="card eda"><h2>${e.ten}</h2><img src="${e.src}" alt="${e.ten}"></div>`).join('')
-    : '<div class="card empty">Chưa có hình EDA. Đặt file PNG/JPG vào <code>dashboard/dau_vao/eda/</code> (tên file là chú thích) rồi chạy lại <code>tao_dashboard.py</code>.</div>';
+  document.getElementById('eda').innerHTML = D.eda.length ? D.eda.map(e => `<div class="card eda"><h2>${e.ten}</h2><p class="desc">${e.nguon} · hình tĩnh, không đổi theo bộ lọc</p><img src="${e.src}" alt="${e.ten}"></div>`).join('')
+    : '<div class="card empty">Gói phase2b_A không có hình EDA.</div>';
 }
 function rainTables() {
   const MT = { ci: 'CI', speed: 'Tốc độ (km/h)' }, f = (mt, v) => M[mt].fmt(v), sg = (mt, v) => (v > 0 ? '+' : '') + f(mt, v);
@@ -461,22 +461,102 @@ function kiem() {
   document.getElementById('kiem-json').textContent = JSON.stringify(out);
 }
 
+// ---------- mô hình: OOF CV trên train theo ML CSV v1 ----------
+// D.ml.khoa[i] = [hướng, ngày, mốc t, fold]; D.ml.y[i] = CI thực tế tại t+15; D.ml.oof[scenario][mô hình] = {p, fb}.
+const SC = { t_minus_5: 't−5', t_minus_10: 't−10' };
+const SC_DAI = { t_minus_5: 'kịch bản t−5 (thông tin đến t−5 phút)', t_minus_10: 'kịch bản t−10 (thông tin đến t−10 phút)' };
+const FOLDS = ['1', '2', '3', 'all'], FOLD_N = { 1: 1179, 2: 1175, 3: 794, all: 3148 };
+const MLS = { sc: 't_minus_5', mh: null, dung: false };
+let mlRes = null;
+function mlCalc() {
+  const X = D.ml, res = {};
+  for (const sc in X.oof) { res[sc] = {}; for (const mh in X.oof[sc]) {
+    const { p, fb } = X.oof[sc][mh], acc = {}, ngay = new Map(), tuyen = new Map();
+    X.khoa.forEach((k, i) => {
+      const e = p[i] - X.y[i], ae = Math.abs(e);
+      for (const f of [String(k[3]), 'all']) { const a = acc[f] ||= { sa: 0, s2: 0, n: 0 }; a.sa += ae; a.s2 += e * e; a.n++; }
+      for (const [g, key] of [[ngay, k[1]], [tuyen, k[0]]]) { const a = g.get(key) || { sa: 0, n: 0 }; a.sa += ae; a.n++; g.set(key, a); }
+    });
+    const o = {};
+    for (const f in acc) o[f] = { MAE: acc[f].sa / acc[f].n, RMSE: Math.sqrt(acc[f].s2 / acc[f].n), coverage: acc[f].n / FOLD_N[f], n: acc[f].n };
+    o.maeNgay = [...ngay.values()].reduce((s, a) => s + a.sa / a.n, 0) / ngay.size; o.soNgay = ngay.size;
+    o.tuyen = new Map([...tuyen].map(([r, a]) => [r, { m: a.sa / a.n, n: a.n }]));
+    o.fb = fb.reduce((s, v) => s + v, 0);
+    res[sc][mh] = o;
+  } }
+  // Đối chiếu số chưa làm tròn với chi_so.csv: chỉ các mô hình có OOF; sai số tuyệt đối tối đa 1e-6.
+  const kiem = X.chi_so.filter(([mh, sc]) => res[sc]?.[mh]).map(([mh, sc, f, ten, gt, n]) => {
+    const t = res[sc][mh][f], d = t[ten] - gt;
+    return { mh, sc, f, ten, gt, n, tt: t[ten], ntt: t.n, d, pass: Math.abs(d) <= 1e-6 && n === t.n };
+  });
+  return { res, kiem };
+}
 function ml() {
   const el = document.getElementById('ml'), X = D.ml;
-  if (!X.co) { el.innerHTML = `<div class="card empty">Chưa có kết quả mô hình đã duyệt. Khi nhóm khóa phương án, đặt <code>chi_so.csv</code> và <code>du_doan.csv</code> vào <code>dashboard/dau_vao/ml/</code> rồi chạy lại <code>tao_dashboard.py</code>.${X.bo_test ? `<br>Đã ẩn ${X.bo_test} dòng của tập test (chưa được phép mở).` : ''}</div>`; return; }
-  el.innerHTML = '<div class="card"><h2>Chỉ số đánh giá</h2><div id="tb-ml"></div></div>' +
-    '<div class="grid2"><div class="card"><h2>Sai số tuyệt đối trung bình (MAE) theo mốc giờ</h2><div class="chart" id="c-mlslot"></div></div>' +
-    '<div class="card"><h2>MAE theo hướng tuyến</h2><div class="chart tall" id="c-mlroute"></div></div></div>' +
-    (X.bo_test ? `<p class="desc">Đã ẩn ${X.bo_test} dòng của tập test (chưa được phép mở).</p>` : '');
-  table('tb-ml', ['Mô hình', 'Tập', 'Chỉ số', 'Giá trị'], X.chi_so.map(r => [r.mo_hinh, r.tap, r.chi_so, (+r.gia_tri).toLocaleString('vi-VN', { maximumFractionDigits: 4 })]), [3]);
-  const PAL = ['#257de0', '#f47230', '#00b894', '#f2a600', '#ee7fac', '#008a17', '#6a4ce2', '#ec4647'];
-  const names = Object.keys(X.sai_so).slice(0, 8);
-  if (!names.length) { document.querySelectorAll('#c-mlslot,#c-mlroute').forEach(e => e.innerHTML = '<p class="empty">Chưa có du_doan.csv</p>'); return; }
-  draw('c-mlslot', names.map((n, k) => ({ x: D.slots, y: X.sai_so[n].moc.map(v => v[0]), name: n, type: 'scatter', mode: 'lines', line: { color: PAL[k], width: 2 } })),
-    { hovermode: 'x unified', xaxis: { type: 'category', nticks: 13 }, yaxis: { title: { text: 'MAE' }, rangemode: 'tozero' }, legend: { orientation: 'h', y: 1.12 } });
+  if (!X.co) {
+    el.innerHTML = `<div class="card empty"><b>Đang chờ OOF</b><br>Chưa có bộ dự báo ngoài fold (train_oof) đã xác nhận. Các tab EDA vẫn dùng đầy đủ train 14 ngày.<br>
+      Khi nhận bộ của Hiển: kiểm manifest và SHA-256 trước khi mở CSV, đặt đúng <code>manifest.json</code>, <code>chi_so.csv</code>, <code>du_doan.csv</code> vào <code>dau_vao/ml/</code> của thư mục build riêng rồi chạy lại <code>tao_dashboard.py</code>.</div>`;
+    document.getElementById('ml-json').textContent = JSON.stringify({ co: false });
+    return;
+  }
+  if (!mlRes) mlRes = mlCalc();
+  const MH = Object.keys(X.manifest.mo_hinh).sort(), PAL = ['#257de0', '#f47230', '#00b894', '#f2a600', '#ee7fac', '#008a17', '#6a4ce2', '#ec4647'];
+  const mau = mh => PAL[MH.indexOf(mh)] ?? C.text2, coOof = mh => !!X.oof[MLS.sc][mh];
+  if (!MLS.dung) {
+    MLS.dung = true;
+    const nPass = mlRes.kiem.filter(k => k.pass).length;
+    el.innerHTML = `<div class="card"><h2>Điểm CV trên train <span class="scope">OOF train · không đổi theo bộ lọc chung</span></h2>
+      <p class="desc">Dự báo CI cùng hướng tại t+15 phút, quyết định tại t từ 16:00 đến 18:45. Ba fold mở rộng theo ngày, chấm 26–28/11, 29/11–01/12, 02–03/12 (1.179, 1.175, 794 khóa có nhãn). Đây là mô phỏng độ trễ cố định trên train để chọn cấu hình, không phải kết quả validation hay test và không phải dự báo thời gian thực. e = dự báo − thực tế; MAE và RMSE gộp tính trực tiếp trên mọi dòng OOF, không lấy trung bình điểm fold. MAE cân bằng ngày là trung bình đều MAE từng ngày.</p>
+      <p class="desc">Nguồn: ${X.manifest.nguon} · ${X.manifest.schema} · ${X.manifest.data_version} · commit <code>${X.manifest.commit.slice(0, 12)}</code> · chi_so.csv ${nf(X.manifest.tep['chi_so.csv'].so_dong)} dòng (<code>${X.manifest.tep['chi_so.csv'].sha256.slice(0, 12)}…</code>) · du_doan.csv ${nf(X.manifest.tep['du_doan.csv'].so_dong)} dòng (<code>${X.manifest.tep['du_doan.csv'].sha256.slice(0, 12)}…</code>)</p>
+      <div class="f" style="margin:8px 0">Kịch bản <div class="seg" id="ml-sc">${Object.keys(SC).map(s => `<button data-v="${s}">${SC_DAI[s]}</button>`).join('')}</div></div>
+      <div id="tb-ml"></div>
+      <p class="desc" id="ml-note"></p>
+      <details class="tbl"><summary>Đối chiếu với chi_so.csv: <b class="${nPass === mlRes.kiem.length ? 'pass' : 'fail'}">${nPass}/${mlRes.kiem.length} đạt</b> (|chênh| ≤ 1e-6, n khớp)</summary><div id="tb-mlkiem"></div></details>
+      </div>
+      <div class="grid2"><div class="card"><h2 id="t-mlsc"></h2>
+        <p class="desc">Mỗi điểm là một khóa OOF; đường chéo là dự báo đúng. Điểm rỗng màu xám là dòng dùng dự phòng (is_fallback = 1).</p>
+        <div class="f">Mô hình <select id="ml-mh"></select></div><div class="chart" id="c-mlsc"></div></div>
+      <div class="card"><h2 id="t-mlroute"></h2><p class="desc">MAE trên các khóa OOF của từng hướng (n trong chú thích khi di chuột).</p><div class="chart tall" id="c-mlroute"></div></div></div>`;
+    document.querySelectorAll('#ml-sc button').forEach(b => b.onclick = () => { MLS.sc = b.dataset.v; ml(); });
+    document.getElementById('ml-mh').onchange = e => { MLS.mh = e.target.value; ml(); };
+    table('tb-mlkiem', ['Mô hình', 'Kịch bản', 'Fold', 'Chỉ số', 'chi_so.csv', 'Tính lại từ du_doan.csv', 'n', 'Chênh', 'Kết quả'],
+      mlRes.kiem.map(k => [k.mh, SC[k.sc], k.f, k.ten, `<code class="raw">${k.gt}</code>`, `<code class="raw">${k.tt}</code>`, `${k.n}/${k.ntt}`, k.d.toExponential(1),
+        `<span class="${k.pass ? 'pass' : 'fail'}">${k.pass ? 'Đạt' : 'Chưa đạt'}</span>`]), [6, 7]);
+    document.getElementById('ml-json').textContent = JSON.stringify({ co: true, dat: nPass, tong: mlRes.kiem.length,
+      lech_max: Math.max(0, ...mlRes.kiem.map(k => Math.abs(k.d))), bang: Object.fromEntries(Object.keys(SC).map(s => [s, Object.fromEntries(Object.entries(mlRes.res[s] || {}).map(([m, o]) => [m, { MAE: o.all.MAE, RMSE: o.all.RMSE, maeNgay: o.maeNgay, fb: o.fb }]))])) });
+  }
+  document.querySelectorAll('#ml-sc button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === MLS.sc));
+  const R = mlRes.res[MLS.sc] || {}, cs = new Map(X.chi_so.filter(r => r[1] === MLS.sc).map(r => [`${r[0]}|${r[2]}|${r[3]}`, r]));
+  const g = (mh, f, ten) => cs.get(`${mh}|${f}|${ten}`);
+  const f4 = v => v == null ? '–' : `<span title="${v}">${v.toLocaleString('vi-VN', { minimumFractionDigits: 4, maximumFractionDigits: 4 })}</span>`;
+  const du = MH.filter(coOof).sort((a, b) => R[a].all.MAE - R[b].all.MAE || R[a].all.RMSE - R[b].all.RMSE);
+  const thieu = MH.filter(mh => !coOof(mh) && g(mh, 'all', 'MAE'));
+  const kOk = (mh) => { const ks = mlRes.kiem.filter(k => k.mh === mh && k.sc === MLS.sc); return ks.length && ks.every(k => k.pass) ? '<span class="pass">Đạt</span>' : '<span class="fail">Chưa đạt</span>'; };
+  table('tb-ml', ['Hạng', 'Mô hình', 'MAE gộp', 'RMSE gộp', 'MAE cân bằng ngày', 'MAE fold 1', 'MAE fold 2', 'MAE fold 3', 'Độ phủ n/N', 'Dòng dự phòng', 'Khớp chi_so.csv'],
+    [...du.map((mh, i) => [i + 1, `<b>${mh}</b><br><span class="desc">${X.manifest.mo_hinh[mh]}</span>`, f4(R[mh].all.MAE), f4(R[mh].all.RMSE), f4(R[mh].maeNgay),
+        f4(R[mh][1].MAE), f4(R[mh][2].MAE), f4(R[mh][3].MAE), `${nf(R[mh].all.n)}/${nf(FOLD_N.all)}`, nf(R[mh].fb), kOk(mh)]),
+     ...thieu.map(mh => ['–', `<b>${mh}</b><br><span class="desc">${X.manifest.mo_hinh[mh]} · chỉ có chỉ số, không xếp hạng chung</span>`, f4(g(mh, 'all', 'MAE')[4]), f4(g(mh, 'all', 'RMSE')[4]), '–',
+        f4(g(mh, '1', 'MAE')[4]), f4(g(mh, '2', 'MAE')[4]), f4(g(mh, '3', 'MAE')[4]), `${nf(g(mh, 'all', 'coverage')[5])}/${nf(FOLD_N.all)}`, '–', '–'])], [0, 2, 3, 4, 5, 6, 7, 8, 9]);
+  document.getElementById('ml-note').textContent = `Xếp hạng theo MAE gộp tăng dần trong nhóm đủ phủ ${nf(FOLD_N.all)} khóa (${SC_DAI[MLS.sc]}), hòa thì xét RMSE gộp. ` +
+    (thieu.length ? `${thieu.join(', ')} thiếu độ phủ nên chỉ hiển thị chỉ số từ chi_so.csv. ` : '') + 'Chênh giữa các fold chưa đủ để kết luận overfit.';
+  if (!du.length) { ['c-mlsc', 'c-mlroute'].forEach(id => document.getElementById(id).innerHTML = '<p class="empty">Không có mô hình đủ phủ trong kịch bản này.</p>'); return; }
+  if (!du.includes(MLS.mh)) MLS.mh = du[0];
+  const s = document.getElementById('ml-mh');
+  s.innerHTML = du.map(mh => `<option value="${mh}">${mh}</option>`).join(''); s.value = MLS.mh;
+  document.getElementById('t-mlsc').textContent = `Thực tế so với dự báo · ${MLS.mh} · ${SC_DAI[MLS.sc]}`;
+  document.getElementById('t-mlroute').textContent = `MAE theo hướng tuyến · ${SC_DAI[MLS.sc]}`;
+  const o = X.oof[MLS.sc][MLS.mh], pts = fb => X.khoa.map((k, i) => i).filter(i => o.fb[i] === fb);
+  const sc = (fb, name, mk) => { const ix = pts(fb); return { type: 'scatter', mode: 'markers', name: `${name} (${nf(ix.length)})`, x: ix.map(i => X.y[i]), y: ix.map(i => o.p[i]), marker: mk,
+    customdata: ix.map(i => [rLabel(X.khoa[i][0]), dLabel(X.khoa[i][1]), D.slots[X.khoa[i][2]], D.slots[X.khoa[i][2] + 3], X.khoa[i][3]]),
+    hovertemplate: '%{customdata[0]}<br>%{customdata[1]} · t %{customdata[2]} → %{customdata[3]} · fold %{customdata[4]}<br>thực tế %{x:.4f} · dự báo %{y:.4f}<extra></extra>' }; };
+  draw('c-mlsc', [sc(0, 'Dự báo', { size: 5, color: mau(MLS.mh), opacity: .45 }), sc(1, 'Dùng dự phòng', { size: 7, symbol: 'circle-open', color: C.text2 })],
+    { xaxis: { title: { text: 'CI thực tế tại t+15' }, range: [0, 1] }, yaxis: { title: { text: 'CI dự báo' }, range: [0, 1] }, hovermode: 'closest',
+      legend: { orientation: 'h', y: 1.1, x: 0 }, shapes: [{ type: 'line', x0: 0, y0: 0, x1: 1, y1: 1, line: { color: C.text2, width: 1, dash: 'dot' } }] });
   const rs = D.routes.map((_, i) => i).reverse();
-  draw('c-mlroute', names.map((n, k) => ({ type: 'bar', orientation: 'h', y: rs.map(rLabel), x: rs.map(i => X.sai_so[n].tuyen[i]?.[0] ?? null), name: n, marker: { color: PAL[k] } })),
-    { barmode: 'group', barcornerradius: 4, margin: { l: 200 }, xaxis: { title: { text: 'MAE' } }, yaxis: { automargin: true }, legend: { orientation: 'h', y: 1.08 } });
+  draw('c-mlroute', du.map(mh => ({ type: 'bar', orientation: 'h', name: mh, y: rs.map(rLabel), x: rs.map(r => R[mh].tuyen.get(r)?.m ?? null), marker: { color: mau(mh) },
+    customdata: rs.map(r => R[mh].tuyen.get(r)?.n ?? 0), hovertemplate: `${mh}<br>%{y}: MAE %{x:.4f} (n=%{customdata})<extra></extra>` })),
+    { barmode: 'group', bargap: 0.25, bargroupgap: 0.05, barcornerradius: 4, margin: { l: 200 }, xaxis: { title: { text: `MAE (${SC[MLS.sc]})` }, rangemode: 'tozero' },
+      yaxis: { automargin: true }, legend: { orientation: 'h', y: 1.08, x: 0, traceorder: 'normal' } });
 }
 
 // ---------- tab & cập nhật ----------
