@@ -556,7 +556,7 @@ function ml() {
   draw('c-mlroute', du.map(mh => ({ type: 'bar', orientation: 'h', name: mh, y: rs.map(rLabel), x: rs.map(r => R[mh].tuyen.get(r)?.m ?? null), marker: { color: mau(mh) },
     customdata: rs.map(r => R[mh].tuyen.get(r)?.n ?? 0), hovertemplate: `${mh}<br>%{y}: MAE %{x:.4f} (n=%{customdata})<extra></extra>` })),
     { barmode: 'group', bargap: 0.25, bargroupgap: 0.05, barcornerradius: 4, margin: { l: 200 }, xaxis: { title: { text: `MAE (${SC[MLS.sc]})` }, rangemode: 'tozero' },
-      yaxis: { automargin: true }, legend: { orientation: 'h', y: 1.08, x: 0, traceorder: 'normal' } });
+      yaxis: { automargin: true }, legend: { orientation: 'v', x: 1.02, xanchor: 'left', y: 1, yanchor: 'top', traceorder: 'normal' } });
 }
 
 // ---------- tab & cập nhật ----------
