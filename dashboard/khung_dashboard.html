@@ -505,6 +505,8 @@ function ml() {
   if (!MLS.dung) {
     MLS.dung = true;
     const nPass = mlRes.kiem.filter(k => k.pass).length;
+    const moOof = MH.filter(mh => Object.keys(SC).some(s => X.oof[s][mh])), moChi = MH.filter(mh => !moOof.includes(mh));
+    const nChiRieng = X.chi_so.filter(r => moChi.includes(r[0])).length;
     el.innerHTML = `<div class="card"><h2>Điểm CV trên train <span class="scope">OOF train · không đổi theo bộ lọc chung</span></h2>
       <p class="desc">Dự báo CI cùng hướng tại t+15 phút, quyết định tại t từ 16:00 đến 18:45. Ba fold mở rộng theo ngày, chấm 26–28/11, 29/11–01/12, 02–03/12 (1.179, 1.175, 794 khóa có nhãn). Đây là mô phỏng độ trễ cố định trên train để chọn cấu hình, không phải kết quả validation hay test và không phải dự báo thời gian thực. e = dự báo − thực tế; MAE và RMSE gộp tính trực tiếp trên mọi dòng OOF, không lấy trung bình điểm fold. MAE cân bằng ngày là trung bình đều MAE từng ngày.</p>
       <p class="desc">Nguồn: ${X.manifest.nguon} · ${X.manifest.schema} · ${X.manifest.data_version} · commit <code>${X.manifest.commit.slice(0, 12)}</code> · chi_so.csv ${nf(X.manifest.tep['chi_so.csv'].so_dong)} dòng (<code>${X.manifest.tep['chi_so.csv'].sha256.slice(0, 12)}…</code>) · du_doan.csv ${nf(X.manifest.tep['du_doan.csv'].so_dong)} dòng (<code>${X.manifest.tep['du_doan.csv'].sha256.slice(0, 12)}…</code>)</p>
@@ -512,6 +514,7 @@ function ml() {
       <div id="tb-ml"></div>
       <p class="desc" id="ml-note"></p>
       <details class="tbl"><summary>Đối chiếu với chi_so.csv: <b class="${nPass === mlRes.kiem.length ? 'pass' : 'fail'}">${nPass}/${mlRes.kiem.length} đạt</b> (|chênh| ≤ 1e-6, n khớp)</summary><div id="tb-mlkiem"></div></details>
+      <p class="desc">${nf(mlRes.kiem.length)} chỉ số được tính lại từ du_doan.csv: ${moOof.length} mô hình đủ phủ × 2 kịch bản × 4 fold (1, 2, 3, all) × 3 chỉ số. ${moChi.length ? `${nf(nChiRieng)} chỉ số của ${moChi.join(', ')} không có dự báo từng dòng nên không tính lại được ở đây; khi dựng, dashboard chỉ kiểm cấu trúc (đủ khóa, n ≤ N, coverage = n/N, tổng n các fold = n của all, không đủ phủ), còn giá trị MAE/RMSE được kiểm định riêng ngoài dashboard. ` : ''}Tổng: ${nf(mlRes.kiem.length + nChiRieng)}/${nf(X.chi_so.length)} dòng chi_so.csv.</p>
       </div>
       <div class="grid2"><div class="card"><h2 id="t-mlsc"></h2>
         <p class="desc">Mỗi điểm là một khóa OOF; đường chéo là dự báo đúng. Điểm rỗng màu xám là dòng dùng dự phòng (is_fallback = 1).</p>
@@ -522,7 +525,7 @@ function ml() {
     table('tb-mlkiem', ['Mô hình', 'Kịch bản', 'Fold', 'Chỉ số', 'chi_so.csv', 'Tính lại từ du_doan.csv', 'n', 'Chênh', 'Kết quả'],
       mlRes.kiem.map(k => [k.mh, SC[k.sc], k.f, k.ten, `<code class="raw">${k.gt}</code>`, `<code class="raw">${k.tt}</code>`, `${k.n}/${k.ntt}`, k.d.toExponential(1),
         `<span class="${k.pass ? 'pass' : 'fail'}">${k.pass ? 'Đạt' : 'Chưa đạt'}</span>`]), [6, 7]);
-    document.getElementById('ml-json').textContent = JSON.stringify({ co: true, dat: nPass, tong: mlRes.kiem.length,
+    document.getElementById('ml-json').textContent = JSON.stringify({ co: true, dat: nPass, tong: mlRes.kiem.length, chi_rieng: nChiRieng, dong_chi_so: X.chi_so.length,
       lech_max: Math.max(0, ...mlRes.kiem.map(k => Math.abs(k.d))), bang: Object.fromEntries(Object.keys(SC).map(s => [s, Object.fromEntries(Object.entries(mlRes.res[s] || {}).map(([m, o]) => [m, { MAE: o.all.MAE, RMSE: o.all.RMSE, maeNgay: o.maeNgay, fb: o.fb }]))])) });
   }
   document.querySelectorAll('#ml-sc button').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === MLS.sc));
@@ -549,7 +552,7 @@ function ml() {
   const sc = (fb, name, mk) => { const ix = pts(fb); return { type: 'scatter', mode: 'markers', name: `${name} (${nf(ix.length)})`, x: ix.map(i => X.y[i]), y: ix.map(i => o.p[i]), marker: mk,
     customdata: ix.map(i => [rLabel(X.khoa[i][0]), dLabel(X.khoa[i][1]), D.slots[X.khoa[i][2]], D.slots[X.khoa[i][2] + 3], X.khoa[i][3]]),
     hovertemplate: '%{customdata[0]}<br>%{customdata[1]} · t %{customdata[2]} → %{customdata[3]} · fold %{customdata[4]}<br>thực tế %{x:.4f} · dự báo %{y:.4f}<extra></extra>' }; };
-  draw('c-mlsc', [sc(0, 'Dự báo', { size: 5, color: mau(MLS.mh), opacity: .45 }), sc(1, 'Dùng dự phòng', { size: 7, symbol: 'circle-open', color: C.text2 })],
+  draw('c-mlsc', [sc(0, 'Dự báo', { size: 5, color: mau(MLS.mh), opacity: .45 }), sc(1, 'Dùng dự phòng', { size: 7, symbol: 'circle-open', color: C.text2 })].filter(t => t.x.length),
     { xaxis: { title: { text: 'CI thực tế tại t+15' }, range: [0, 1] }, yaxis: { title: { text: 'CI dự báo' }, range: [0, 1] }, hovermode: 'closest',
       legend: { orientation: 'h', y: 1.1, x: 0 }, shapes: [{ type: 'line', x0: 0, y0: 0, x1: 1, y1: 1, line: { color: C.text2, width: 1, dash: 'dot' } }] });
   const rs = D.routes.map((_, i) => i).reverse();

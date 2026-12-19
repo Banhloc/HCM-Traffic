@@ -70,6 +70,11 @@ Trình nạp kiểm theo thứ tự sau và **từ chối cả bộ** ở lỗi 
    - Với mô hình có dự báo, MAE và RMSE tính lại từ `du_doan.csv` (e = dự báo − thực tế, `all` tính trực tiếp trên dòng) phải lệch không quá 1e-6.
    - Mô hình chỉ có chỉ số phải thiếu độ phủ. Mô hình đủ phủ bắt buộc có dự báo.
 
+Số chỉ số được kiểm, ví dụ bộ ML_CSV_v1 của Phase 3B.1 có 192 dòng `chi_so.csv` (8 mô hình × 2 kịch bản × 4 fold × 3 chỉ số):
+- **168/168** dòng của 7 mô hình đủ phủ được tính lại từ `du_doan.csv` và so với `chi_so.csv` (MAE, RMSE, coverage). Đây là con số "đối chiếu" hiện trong tab Mô hình.
+- **24** dòng của B1 raw không có dự báo từng dòng trong `du_doan.csv`, nên dashboard không tính lại được MAE/RMSE. Khi dựng, dashboard chỉ kiểm cấu trúc (bước 5: đủ khóa, n nhất quán và ≤ N, coverage = n/N, tổng n các fold, không đủ phủ). Giá trị MAE/RMSE của B1 raw được kiểm định riêng ngoài dashboard.
+- Tổng **192/192**. Tab Mô hình ghi rõ cách chia này ngay dưới dòng đối chiếu.
+
 Tab **Mô hình (CV train)**:
 - Tách kịch bản t−5 / t−10 ở nút chọn, nhãn, bảng và biểu đồ.
 - Bảng xếp theo MAE gộp tăng dần trong nhóm đủ phủ, hòa thì xét RMSE. Bảng kèm MAE cân bằng ngày, MAE từng fold, độ phủ, số dòng dự phòng và cột đối chiếu với `chi_so.csv`.
