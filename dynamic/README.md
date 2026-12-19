@@ -6,9 +6,10 @@ Dashboard theo dõi 12 hướng tuyến trong khung 16:00–19:00 (37 mốc, bư
 đổi KPI và biểu đồ ngay trong trang đang mở, không build lại HTML, không reload. Khi không có provider, cùng một tệp HTML
 phát lại phiên đã nhúng sẵn, chạy được khi rút mạng.
 
-> **Toàn bộ số liệu hiện tại là SYNTHETIC DEMO · simulated stream**, phát từ fixture `dynamic_dashboard_Loc_v1.zip`
+> **Luồng tự cập nhật hiện là SYNTHETIC DEMO · simulated stream**, phát từ fixture `dynamic_dashboard_Loc_v1.zip`
 > (tên đường "Đường mô phỏng 1…6", ID `DEMO_01…12`, ngày 2031). Không phải dữ liệu giao thông thật và không được gọi là LIVE.
-> Chưa có nguồn live được phép, nên dashboard chưa được kiểm trên feed thật.
+> Phiên quan sát thật (danh mục `main12`) chỉ được **phát lại sau phiên** từ gói riêng, nhãn "DỮ LIỆU QUAN SÁT · phát lại";
+> xem mục [Phiên quan sát phát lại](#phiên-quan-sát-phát-lại). Chưa có feed realtime được phép.
 
 | Tệp | Vai trò | Commit |
 |---|---|---|
@@ -18,6 +19,7 @@ phát lại phiên đã nhúng sẵn, chạy được khi rút mạng.
 | `khung_dynamic.html` | Template sạch: giao diện, bộ kiểm hợp đồng JS, poll, replay, selftest. Không chứa dữ liệu | Có |
 | `kiem_thu_dynamic.py` | Kiểm thử hợp đồng, provider HTTP, selftest trình duyệt, replay offline, đầu-cuối | Có |
 | `out/dynamic_demo.html` | Sản phẩm dựng, nhúng Plotly và phiên fixture | **Không** (gửi riêng) |
+| `out/dynamic_quan_sat.html` | Bản nghiên cứu offline nhúng phiên quan sát thật | **Không**, chỉ dùng nội bộ nhóm |
 | `out/kiem_thu_dynamic.json`, `out/*.png` | Bằng chứng kiểm thử | **Không** |
 | `runtime/latest.json` | Frame provider đang phát | **Không** |
 | Fixture, ZIP | Giải nén ngoài Git | **Không** |
@@ -52,6 +54,29 @@ Tùy chọn provider:
 
 Tham số URL của trang: `?poll=10` (5–300 s, mặc định 60), `?mode=replay`, `?slot=13` (mở phát lại ở mốc 17:05),
 `#selftest` kèm `?test=1` để chạy bộ tự kiểm trong trình duyệt.
+
+## Phiên quan sát phát lại
+
+Gói phiên quan sát riêng (ZIP có `SHA256SUMS` và `sessions/YYYY-MM-DD.json`) **không commit, không đăng công khai**.
+Mỗi phiên theo hợp đồng session v1.0: `source_mode = REPLAY` (chế độ hiển thị), `source_origin = observed`,
+`data_scope = operational`, `research_eligible = false`, `provenance` (run, commit, digest, registry). `observed_at` và
+`published_at` là null nên độ tươi là UNKNOWN; giờ xuất (`generated_at`) không được dùng thay giờ đo.
+
+Hai cách nạp, cùng một bộ kiểm `validateSession` (37 frame đúng thứ tự, 12 ID thuộc `main12`, null giữ nguyên):
+
+```powershell
+# 1. Mở bất kỳ bản HTML nào, chọn "Phát lại" → "Mở tệp phiên JSON…" → chọn sessions\YYYY-MM-DD.json
+#    (cùng ngày nạp lại: trùng nội dung thì chọn lại, khác nội dung thì thay phiên cũ)
+# 2. Dựng bản offline nhúng sẵn mọi phiên trong gói (kiểm checksum, kiem_phien main12, observed, research_eligible = false)
+.\.venv-dashboard\Scripts\python dynamic\tao_demo.py --fixtures <gói fixture> --sessions <gói phiên quan sát>
+#    → dynamic\out\dynamic_quan_sat.html (chỉ dùng nội bộ)
+```
+
+Hiển thị: nhãn **DỮ LIỆU QUAN SÁT · phát lại phiên dd/mm/yyyy · không phải LIVE** (không dùng nhãn SYNTHETIC), trạng thái
+REPLAY. Tên hướng lấy từ danh mục (`đường · A → B`; hai hướng trùng nhãn thêm `#` + 4 ký tự ID), nhãn gốc của nguồn (tọa độ
+đầu → cuối) nằm ở tooltip thẻ hướng. Bảng nguồn ghi run, commit, registry, digest CSV và `research_eligible = false`.
+So sánh cùng mốc với **các phiên quan sát khác đã nạp, cùng loại ngày** (ngày thường/cuối tuần), cùng hướng; không bao giờ
+so với baseline mô phỏng. Δ = CI − giá trị so sánh, % chỉ khi mẫu số > 0, ghi rõ n.
 
 ## Kiến trúc
 
@@ -127,22 +152,23 @@ Timestamp trong frame không bị sửa. Frame LIVE luôn dùng giờ máy.
 
 - `DEMO`: `DEMO_01…12` từ fixture, thứ tự cố định.
 - `main12`: 12 hướng thật dựng từ registry công khai `analysis/phase1/routes.json` (13 đường dẫn, bỏ
-  `P_0f0190d731b07ef2__B_TO_A`), sẵn cho adapter nguồn thật về sau. Tuyến Nguyễn Oanh có hai hướng B → A nên nhãn trùng
-  được thêm hậu tố ID. Một frame phải thuộc trọn một danh mục; trộn ID hai danh mục bị từ chối.
+  `P_0f0190d731b07ef2__B_TO_A`), dùng cho phiên quan sát. Nguyễn Oanh có hai hướng B → A và Quang Trung có hai hướng
+  A → B nên nhãn trùng được thêm hậu tố ID. Một frame phải thuộc trọn một danh mục; trộn ID hai danh mục bị từ chối.
 
 ## Kiểm thử
 
-`kiem_thu_dynamic.py` ghi `out/kiem_thu_dynamic.json`. Lần chạy gần nhất: **146/146 đạt** trên cả Chrome 159 và Edge 159 (Windows 11,
-Python 3.11.9).
+`kiem_thu_dynamic.py` ghi `out/kiem_thu_dynamic.json`. Lần chạy v1 (`1ba000a`): 146/146 trên cả Chrome 159 và Edge 159
+(Windows 11, Python 3.11.9). Thêm `--sessions <gói phiên quan sát>` để chạy nhóm 7; kết quả số liệu thật không ghi vào repo.
 
 | Nhóm | Ca | Nội dung |
 |---|---|---|
 | Hợp đồng (Python) | 28 | 6 fixture hợp lệ; từ chối sai timezone, offset, ngày, mốc, thứ tự giờ, schema, mode, 11/13 hàng, trùng/lạ ID, CI > 1, CI chuỗi, NaN, tốc độ âm, WMO thập phân, cờ hợp lệ mà null, COMPLETE thiếu CI, mã thiếu lạ, age âm; mưa 0 hợp lệ |
 | Provider HTTP | 32 | 200 + ETag, 304, `no-cache`, `nosniff`, đọc dồn dập trong lúc thay nguyên tử, không lùi mốc, complete → partial, 12 đường dẫn ngoài danh sách đều 404, POST 501, CSP, không nghe trên IP LAN, session 404/200, 3 kịch bản cố định |
 | Quét tĩnh | 4 | Không script/style ngoài, không khóa/token, dữ liệu nhúng chỉ SYNTHETIC, `innerHTML` chỉ nhận icon hằng |
-| Selftest trình duyệt (`file://`, chặn mạng) | 71 + 2 | Hợp đồng JS, KPI complete/partial, đồng hạng, mưa 0, toàn thiếu, ngưỡng tuổi 360/361/600/601, LIVE/SNAPSHOT/DELAYED/STALE/OFFLINE/NO DATA/REPLAY, lệch đồng hồ, trùng version, mốc lùi, bản sửa, đổi phiên, 304, 404, 429 `Retry-After`, 500, JSON hỏng, timeout, mất mạng và phục hồi, không chồng request, phản hồi muộn, 37 mốc phát lại, một timer, tạm dừng, đặt lại, đổi tab, dừng ở 19:00, tên đường chứa HTML, tệp phiên thiếu mốc |
+| Selftest trình duyệt (`file://`, chặn mạng) | 80 + 2 | Phiên quan sát thử (main12, giờ đo null): nhãn QUAN SÁT, không tọa độ, 12 nhãn khác nhau, so cùng mốc chỉ cùng loại ngày, bảng nguồn, 19:00 không NaN. Hợp đồng JS, KPI complete/partial, đồng hạng, mưa 0, toàn thiếu, ngưỡng tuổi 360/361/600/601, LIVE/SNAPSHOT/DELAYED/STALE/OFFLINE/NO DATA/REPLAY, lệch đồng hồ, trùng version, mốc lùi, bản sửa, đổi phiên, 304, 404, 429 `Retry-After`, 500, JSON hỏng, timeout, mất mạng và phục hồi, không chồng request, phản hồi muộn, 37 mốc phát lại, một timer, tạm dừng, đặt lại, đổi tab, dừng ở 19:00, tên đường chứa HTML, tệp phiên thiếu mốc |
 | Phát lại offline | 3 | `file://` chặn mạng ở 16:00, 17:05, 19:00 |
-| Đầu-cuối | 6 | Một trang qua provider thật: 16:00 COMPLETE 12/12 → 16:05 PARTIAL 11/12 → 16:10, có 304, không từ chối, không NaN, không LIVE, luồng dừng thì STALE |
+| Đầu-cuối | 6 | Một trang qua provider thật: 16:00 COMPLETE 12/12 → 16:05 PARTIAL 11/12 (→ 16:10), có 304, không từ chối, không NaN, không LIVE, luồng dừng thì STALE |
+| Phiên quan sát (tùy chọn) | 2 + 2 × phiên + 3 | Checksum, `kiem_phien` main12, REPLAY/observed/research_eligible false, giờ đo null → UNKNOWN, CI thiếu giữ null; `file://` chặn mạng ở 16:00, 17:45, 19:00 với nhãn QUAN SÁT, không SYNTHETIC/LIVE, không tọa độ |
 
 Hồi quy dashboard v2: nhánh này không sửa `dashboard/` (`git diff ee6510a -- dashboard/` rỗng). Dựng lại từ hai gói train
 và bộ OOF commit `88231b1` cho HTML trùng byte với bản đã bàn giao (sha256 `70b29064…`); tab Đối chiếu KPI 217/217,
@@ -150,11 +176,11 @@ và bộ OOF commit `88231b1` cho HTML trùng byte với bản đã bàn giao (s
 
 ## Giới hạn
 
-- Chỉ có dữ liệu mô phỏng. Chưa có nguồn live được phép nên không hứa realtime; độ trễ thật sẽ là chờ thu + ETL +
-  phát hành + cache + chu kỳ poll.
+- Luồng tự cập nhật chỉ có dữ liệu mô phỏng. Phiên quan sát thật chỉ có sau khi thu xong cả phiên (không có feed
+  realtime), nên chỉ phát lại; độ trễ thật sẽ là chờ thu + ETL + phát hành + cache + chu kỳ poll.
 - P1 bản đồ **không làm**: đặt dữ liệu DEMO lên hình học đường thật sẽ khiến số giả trông như của tuyến thật. Khi có
   nguồn thật theo danh mục `main12` thì mới gắn geometry đã duyệt.
-- So sánh lịch sử chỉ có ở mốc 16:00 vì `historical_reference` của gói chỉ có mốc này (n = 4, ngày thường). `DEMO_01`
-  có TB = 0 nên chỉ hiện Δ, không hiện %.
+- Với dữ liệu mô phỏng, so sánh lịch sử chỉ có ở mốc 16:00 vì `historical_reference` chỉ có mốc này (n = 4). Với phiên
+  quan sát, n là số phiên khác cùng loại ngày đã nạp (hiện thường n = 1), chỉ mang tính mô tả.
 - P2 (cảnh báo, giao diện điện thoại, toàn màn hình, xuất ảnh) bị cắt theo thứ tự ưu tiên của phân công.
 - Trang dựng khoảng 5 MB vì nhúng Plotly để chạy không cần mạng.

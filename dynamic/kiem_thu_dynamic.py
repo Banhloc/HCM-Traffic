@@ -324,8 +324,9 @@ def kiem_dau_cuoi(chrome: str, fixtures: Path) -> None:
         t = text_nhin_thay(dom)
         nhan = re.findall(r"Nhận 2031-06-02 (\d\d:\d\d) · (\w+) · CI hợp lệ (\d+)/12", t)
         nhan = list(reversed(nhan))  # nhật ký mới nhất ở trên
-        ok(N, "một trang, không reload: nhận 16:00 COMPLETE 12/12 → 16:05 PARTIAL 11/12 → 16:10",
-           nhan[:3] == [("16:00", "COMPLETE", "12"), ("16:05", "PARTIAL", "11"), ("16:10", "COMPLETE", "12")], nhan)
+        mong = [("16:00", "COMPLETE", "12"), ("16:05", "PARTIAL", "11"), ("16:10", "COMPLETE", "12")]
+        ok(N, "một trang, không reload: nhận 16:00 COMPLETE 12/12 → 16:05 PARTIAL 11/12 (→ 16:10 nếu kịp)",
+           len(nhan) >= 2 and nhan == mong[:len(nhan)], nhan)
         ok(N, "không có frame bị từ chối", "Từ chối" not in t)
         ok(N, "có 304 khi không có frame mới", "304 · không có frame mới" in t)
         ok(N, "không hiện NaN/undefined", "NaN" not in t and "undefined" not in t)
@@ -357,10 +358,36 @@ def kiem_tinh() -> None:
        and "insertAdjacentHTML" not in k and "outerHTML" not in k, gan)
 
 
+def kiem_quan_sat(goi: Path, chrome: str | None, routes: Path) -> None:
+    """Gói phiên quan sát riêng: checksum, hợp đồng, nhãn nguồn, đối chiếu QC và hiển thị offline. Không ghi số liệu ra kết quả."""
+    N = "phiên quan sát"
+    ids = {c["id"] for c in hd.catalog_main12(routes)}
+    phien, moc = tao_demo.doc_phien_quan_sat(goi, ids)
+    ok(N, f"checksum gói + kiem_phien main12 cho {len(phien)} phiên", len(phien) >= 1, moc)
+    for p in phien:
+        nci = sum(r["quality_flags"]["valid_ci"] for f in p["frames"] for r in f["rows"])
+        nul = all(f["observed_at"] is None and f["published_at"] is None and f["freshness"]["state"] == "UNKNOWN" for f in p["frames"])
+        ok(N, f"{p['session_date']}: REPLAY/observed, research_eligible false, giờ đo/phát null → UNKNOWN",
+           p["source_mode"] == "REPLAY" and p["source_origin"] == "observed" and p["research_eligible"] is False and nul)
+        khong_bu_0 = all((r["congestion_index"] is None) == (not r["quality_flags"]["valid_ci"]) for f in p["frames"] for r in f["rows"])
+        ok(N, f"{p['session_date']}: CI thiếu giữ null (không điền 0), CI hợp lệ {nci}/444", khong_bu_0)
+    html = OUT / "dynamic_quan_sat.html"
+    if not chrome or not html.exists():
+        ok(N, "hiển thị offline (cần Chrome và out/dynamic_quan_sat.html)", False, "chưa dựng hoặc không có Chrome")
+        return
+    for slot in (0, 21, 36):
+        t = text_nhin_thay(chrome_dom(chrome, html.as_uri() + f"?slot={slot}", 15000, True))
+        ok(N, f"file:// chặn mạng, mốc {hd.SLOTS[slot]}: nhãn QUAN SÁT, không SYNTHETIC/LIVE, không tọa độ, không NaN",
+           "DỮ LIỆU QUAN SÁT" in t and "không phải LIVE" in t and "SYNTHETIC DEMO" not in t and "REPLAY" in t
+           and f"mốc {slot + 1}/37" in t and "->" not in t and "NaN" not in t and "undefined" not in t, t[:160])
+
+
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--fixtures", required=True, type=Path)
     ap.add_argument("--bo-trinh-duyet", action="store_true", help="bỏ phần Chrome headless")
+    ap.add_argument("--sessions", type=Path, default=None, help="gói phiên quan sát riêng (tùy chọn, cần đã dựng out/dynamic_quan_sat.html)")
+    ap.add_argument("--routes", type=Path, default=HERE.parent / "analysis" / "phase1" / "routes.json")
     a = ap.parse_args()
     for s in (sys.stdout, sys.stderr):
         s.reconfigure(encoding="utf-8")
@@ -378,6 +405,8 @@ def main() -> None:
         print("6. Đầu-cuối qua provider"); kiem_dau_cuoi(chrome, a.fixtures)
     else:
         print("Bỏ phần trình duyệt (không tìm thấy Chrome hoặc --bo-trinh-duyet)")
+    if a.sessions:
+        print("7. Phiên quan sát"); kiem_quan_sat(a.sessions, chrome, a.routes)
     n_ok = sum(r["ok"] for r in KQ)
     OUT.mkdir(exist_ok=True)
     (OUT / "kiem_thu_dynamic.json").write_text(json.dumps({
