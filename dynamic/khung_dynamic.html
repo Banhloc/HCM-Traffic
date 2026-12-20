@@ -72,7 +72,7 @@ code, .mono { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; f
 .wrap { max-width: 1440px; margin: 0 auto; padding: 18px 28px 36px; }
 .card { background: var(--surface); border-radius: 14px; box-shadow: 0 0 0 1px var(--ring), 0 1px 2px rgba(16,24,40,.04); padding: 16px 18px; }
 .card h2 { font-size: 15px; margin: 0; font-weight: 650; }
-.card .desc { color: var(--ink2); font-size: 12.5px; margin: 2px 0 8px; }
+.card .desc { color: var(--ink2); font-size: 13.5px; margin: 2px 0 8px; }
 .grid { display: grid; gap: 16px; margin-top: 16px; }
 .g-main { grid-template-columns: minmax(0, 8fr) minmax(0, 5fr); }
 .g-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -90,16 +90,18 @@ code, .mono { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; f
 .exk { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px; margin: 6px 0 4px; }
 @media (max-width: 1100px) { .exk { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .exk div { background: #f6f8fb; border-radius: 10px; padding: 9px 12px; }
-.exk .k { display: block; font-size: 11.5px; color: var(--ink2); }
+.exk .k { display: block; font-size: 12.5px; color: var(--ink2); }
 .exk .v { display: block; font-size: 19px; font-weight: 650; font-variant-numeric: tabular-nums; }
-.exk .s { display: block; font-size: 11px; color: var(--ink3); }
+.exk .s { display: block; font-size: 12px; color: var(--ink3); }
 .h3 { font-size: 13px; font-weight: 650; margin: 10px 0 2px; }
-.ftab { width: 100%; border-collapse: collapse; font-size: 12.5px; margin-top: 6px; }
+.ftab { width: 100%; border-collapse: collapse; font-size: 14.5px; margin-top: 6px; }
 .ftab th, .ftab td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--hair); vertical-align: top; }
-.ftab th { color: var(--ink2); font-weight: 600; font-size: 11.5px; }
+.ftab th { color: var(--ink2); font-weight: 600; font-size: 13.5px; }
+.ftab th.n { text-align: right; }
+.ftab th small, .ftab td.n small { display: block; font-size: 12.5px; font-weight: 500; color: var(--ink2); }
 .ftab td.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .ftab tr.best td { font-weight: 650; }
-.fnote { font-size: 11.5px; color: var(--ink2); margin: 8px 0 0; }
+.fnote { font-size: 13px; color: var(--ink2); margin: 8px 0 0; }
 
 /* replay */
 .replay { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
@@ -109,7 +111,7 @@ code, .mono { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; f
 .rbtn.play { width: 46px; height: 46px; background: var(--navy); color: #fff; border: 0; } .rbtn.play svg { width: 18px; height: 18px; }
 .scrub { flex: 1; min-width: 260px; }
 .scrub input[type=range] { width: 100%; accent-color: var(--r450); height: 22px; }
-.ticks { display: flex; justify-content: space-between; color: var(--ink3); font-size: 11px; margin-top: -2px; }
+.ticks { display: flex; justify-content: space-between; color: var(--ink3); font-size: 12.5px; margin-top: -2px; }
 .rlabel { font-size: 12px; color: var(--ink2); display: flex; flex-direction: column; gap: 4px; }
 .rlabel select { padding: 6px 8px; border-radius: 8px; border: 1px solid var(--hair); background: var(--surface); min-width: 220px; }
 .seg2 { display: inline-flex; border: 1px solid var(--hair); border-radius: 8px; overflow: hidden; }
@@ -156,10 +158,12 @@ code, .mono { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; f
 .dir .miss-chip { display: inline-flex; gap: 5px; align-items: center; font-size: 11px; color: #7a1f1f; background: #fdecec; border-radius: 4px; padding: 1px 7px; margin-top: 6px; }
 .dir .miss-chip svg { width: 12px; height: 12px; }
 .dir .miss-chip.w { color: #6a4a00; background: #fff4d6; }
-.cilegend { display: flex; align-items: center; gap: 8px; font-size: 11.5px; color: var(--ink2); }
+.cilegend { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--ink2); }
 .cilegend .ramp { width: 160px; height: 8px; border-radius: 4px; background: linear-gradient(90deg, #eef5fe, var(--r100), var(--r200), var(--r400), var(--r450), var(--r550), var(--r700)); }
 .cilegend .sw { width: 14px; height: 8px; border-radius: 2px; background: var(--missing); display: inline-block; }
 .hd2 { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+#fixed .hd2 { flex-wrap: nowrap; }
+#fixed .hd2 > div { min-width: 0; }
 
 /* biểu đồ */
 .chart { height: 340px; }
@@ -790,8 +794,8 @@ function renderDirs(f, cat) {
 
 const LAYOUT = (extra) => Object.assign({
   margin: { l: 44, r: 12, t: 6, b: 34 }, paper_bgcolor: C.surf, plot_bgcolor: C.surf, uirevision: 'keep',
-  font: { family: 'system-ui, -apple-system, "Segoe UI", sans-serif', size: 12, color: C.ink2 }, separators: ',.',
-  hoverlabel: { bgcolor: '#fff', bordercolor: C.hair, font: { color: C.ink, size: 12 } }, showlegend: false,
+  font: { family: 'system-ui, -apple-system, "Segoe UI", sans-serif', size: 13.5, color: C.ink2 }, separators: ',.',
+  hoverlabel: { bgcolor: '#fff', bordercolor: C.hair, font: { color: C.ink, size: 13.5 } }, showlegend: false,
 }, extra);
 const PCFG = { displayModeBar: false, responsive: true };
 const TICK_SLOTS = ['16:00', '16:30', '17:00', '17:30', '18:00', '18:30', '19:00'];
@@ -827,12 +831,12 @@ function renderCharts(f, frames, cat) {
   $('t-bar').textContent = f ? `CI từng hướng tại mốc ${f.time_slot}` : 'CI từng hướng tại mốc';
   Plotly.react('c-bar', [
     { type: 'bar', orientation: 'h', y: rev(lab), x: rev(ci), marker: { color: rev(ci.map(rampColor)) }, text: rev(ci.map(v => v == null ? '' : nfv(v, 2))), textposition: 'outside', cliponaxis: false,
-      textfont: { color: C.ink, size: 11.5 }, hovertemplate: '%{y}<br>CI %{x:.2f}<extra></extra>', name: 'CI' },
-    { type: 'scatter', mode: 'text', y: rev(lab), x: rev(miss), text: rev(miss.map(v => v == null ? '' : '— thiếu')), textposition: 'middle right', textfont: { color: C.ink2, size: 11.5 }, hoverinfo: 'skip' },
+      textfont: { color: C.ink, size: 12.5 }, hovertemplate: '%{y}<br>CI %{x:.2f}<extra></extra>', name: 'CI' },
+    { type: 'scatter', mode: 'text', y: rev(lab), x: rev(miss), text: rev(miss.map(v => v == null ? '' : '— thiếu')), textposition: 'middle right', textfont: { color: C.ink2, size: 12.5 }, hoverinfo: 'skip' },
     { type: 'scatter', mode: 'markers', y: rev(lab), x: rev(hist.map(h => h ? h.mean : null)), marker: { symbol: 'line-ns', size: 16, line: { width: 2.5, color: C.ink } },
       customdata: rev(hist.map(h => h ? [h.n, plotSafe(h.label)] : [null, ''])), hovertemplate: '%{y}<br>%{customdata[1]}: %{x:.2f} (n = %{customdata[0]})<extra></extra>' },
   ], LAYOUT({ margin: { l: 210, r: 34, t: 6, b: 34 }, bargap: 0.28, barcornerradius: 4,
-    xaxis: { range: [0, 1], gridcolor: C.hair, zeroline: true, zerolinecolor: C.axis, tickformat: '.1f', fixedrange: true, title: { text: 'CI', font: { size: 11.5 } } },
+    xaxis: { range: [0, 1], gridcolor: C.hair, zeroline: true, zerolinecolor: C.axis, tickformat: '.1f', fixedrange: true, title: { text: 'CI', font: { size: 13 } } },
     yaxis: { type: 'category', showgrid: false, fixedrange: true, automargin: true } }), PCFG);
   // diễn biến theo mốc
   const xs = [], yci = [], ysp = [], yr = [], nci = [], nsp = [], nw = [];
@@ -953,9 +957,9 @@ function renderExplore() {
       hovertemplate: `%{x} · ${SCOPE_VI[k]}<br>CI TB %{y:.3f} (n = %{customdata}/444)<extra></extra>` });
   }
   const order = e.byDay.map(x => `${dm(x.d)} ${dow(x.d)}`);
-  Plotly.react('c-days', days, LAYOUT({ showlegend: days.length > 1, legend: { orientation: 'h', y: 1.12, x: 0 }, bargap: 0.25, barcornerradius: 3,
-    xaxis: { type: 'category', categoryorder: 'array', categoryarray: order, tickangle: -60, tickfont: { size: 10 }, fixedrange: true },
-    yaxis: { gridcolor: C.hair, rangemode: 'tozero', tickformat: '.2f', fixedrange: true }, margin: { l: 44, r: 12, t: 22, b: 64 } }), PCFG);
+  Plotly.react('c-days', days, LAYOUT({ showlegend: days.length > 1, legend: { orientation: 'h', y: 1.14, x: 0 }, bargap: 0.25, barcornerradius: 3,
+    xaxis: { type: 'category', categoryorder: 'array', categoryarray: order, tickangle: -60, tickfont: { size: 12 }, fixedrange: true },
+    yaxis: { gridcolor: C.hair, rangemode: 'tozero', tickformat: '.2f', fixedrange: true }, margin: { l: 48, r: 12, t: 26, b: 76 } }), PCFG);
   const prof = []; const PC = { weekday: C.ci, weekend: C.sp };
   for (const dt of ['weekday', 'weekend']) {
     if (!e.byDay.some(x => x.dt === dt)) continue;
@@ -963,9 +967,9 @@ function renderExplore() {
     prof.push({ type: 'scatter', mode: 'lines+markers', name: DT_VI[dt], x: SLOTS, y: ys, customdata: e.prof[dt].map(v => v[1]), line: { color: PC[dt], width: 2 }, marker: { size: 5, color: PC[dt] }, connectgaps: false,
       hovertemplate: `%{x} · ${DT_VI[dt]}<br>CI TB %{y:.3f} (n = %{customdata})<extra></extra>` });
   }
-  Plotly.react('c-prof', prof, LAYOUT({ showlegend: prof.length > 1, legend: { orientation: 'h', y: 1.12, x: 0 },
+  Plotly.react('c-prof', prof, LAYOUT({ showlegend: prof.length > 1, legend: { orientation: 'h', y: 1.14, x: 0 },
     xaxis: { type: 'category', categoryorder: 'array', categoryarray: SLOTS, range: [-0.5, 36.5], tickvals: TICK_SLOTS, showgrid: false, fixedrange: true, linecolor: C.axis },
-    yaxis: { gridcolor: C.hair, rangemode: 'tozero', tickformat: '.2f', fixedrange: true }, margin: { l: 44, r: 12, t: 22, b: 34 } }), PCFG);
+    yaxis: { gridcolor: C.hair, rangemode: 'tozero', tickformat: '.2f', fixedrange: true }, margin: { l: 48, r: 12, t: 26, b: 38 } }), PCFG);
 }
 // ---------- panel cố định: dựng một lần từ bảng đã khóa, không phụ thuộc phạm vi hay bộ lọc
 function renderFixed() {
@@ -991,15 +995,21 @@ function renderFixed() {
   const ML = RS.ml.rows, get = (st, sc, m) => ML.find(r => r.stage === st && r.scenario === sc && r.model === m);
   const models = ['RF_selected', 'B3_hybrid', 'B2_hist_mean', 'B1_fallback'], cols = [['OOF', 't_minus_5'], ['OOF', 't_minus_10'], ['Test', 't_minus_5'], ['Test', 't_minus_10']];
   const t2 = el('table', 'ftab'), hd = el('tr'); hd.appendChild(el('th', null, 'Phương pháp'));
-  for (const [st, sc] of cols) hd.appendChild(el('th', null, `${st} ${sc.replace('t_minus_', 't−')} · MAE`));
+  for (const [st, sc] of cols) { const th = el('th', 'n', `${st} ${sc.replace('t_minus_', 't − ')}`); th.appendChild(el('small', null, 'MAE (CI)')); hd.appendChild(th); }
   t2.appendChild(hd);
   for (const m of models) {
     const tr = el('tr', m === 'RF_selected' ? 'best' : null); tr.appendChild(el('td', null, m));
-    for (const [st, sc] of cols) { const r = get(st, sc, m); tr.appendChild(el('td', 'n', r ? `${nfv(r.mae, 4)}${r.rf_improvement_pct != null ? ` (RF −${nfv(r.rf_improvement_pct, 1)}%)` : ''}` : '—')); }
+    for (const [st, sc] of cols) {
+      const r = get(st, sc, m), td = el('td', 'n', r ? nfv(r.mae, 4) : '—');
+      if (r && r.rf_improvement_pct != null) td.appendChild(el('small', null, `RF −${nfv(r.rf_improvement_pct, 1)}%`));
+      tr.appendChild(td);
+    }
     t2.appendChild(tr);
   }
   const ns = st => (ML.find(r => r.stage === st) || {}).n;
-  $('fx-ml-body').append(t2, el('p', 'fnote', `n: OOF ${fint(ns('OOF'))}, Validation ${fint(ns('Validation'))}, Test ${fint(ns('Test'))}. Trong ngoặc: RF giảm MAE so với phương pháp đó, 100 × (MAE so sánh − MAE RF) / MAE so sánh. ${RS.ml.limits || ''}`));
+  const mlNote = el('p', 'fnote', `n: OOF ${fint(ns('OOF'))} · Validation ${fint(ns('Validation'))} · Test ${fint(ns('Test'))}. Dòng nhỏ: RF giảm MAE so với phương pháp đó. ${RS.ml.limits || ''}`);
+  mlNote.title = 'RF giảm MAE = 100 × (MAE so sánh − MAE RF) / MAE so sánh';
+  $('fx-ml-body').append(t2, mlNote);
 }
 let prevSlotFrame = null;
 function render() {
@@ -1016,9 +1026,10 @@ function wire() {
   $('refresh').onclick = () => { if (!S.inflight) { addLog('info', 'Làm mới thủ công'); pollOnce(true); } };
   $('r-play').onclick = () => S.rep.playing ? repPause() : repPlay();
   $('r-reset').onclick = repReset; $('r-prev').onclick = () => { repPause(); repSet(S.rep.idx - 1); }; $('r-next').onclick = () => { repPause(); repSet(S.rep.idx + 1); };
-  $('r-range').oninput = e => { repPause(); repSet(Number(e.target.value)); };
+  // Đọc giá trị người dùng chọn TRƯỚC repPause(): repPause → renderReplayCtl ghi lại value cũ vào control (lỗi P0-01/P1-01).
+  $('r-range').oninput = e => { const i = Number(e.target.value); repPause(); repSet(i); };
   for (const b of $('r-speed').children) b.onclick = () => repSpeed(Number(b.dataset.v));
-  $('r-session').onchange = e => { repPause(); S.rep.si = Number(e.target.value); repSet(0); };
+  $('r-session').onchange = e => { const si = Number(e.target.value); repPause(); S.rep.si = si; repSet(0); };
   for (const b of $('r-scope').children) b.onclick = () => setScope(b.dataset.v);
   $('f-res').onchange = e => { S.rep.flt.research = e.target.checked; if (!S.rep.flt.research && !S.rep.flt.operational) S.rep.flt.operational = true; setScope('all'); };
   $('f-op').onchange = e => { S.rep.flt.operational = e.target.checked; if (!S.rep.flt.research && !S.rep.flt.operational) S.rep.flt.research = true; setScope('all'); };

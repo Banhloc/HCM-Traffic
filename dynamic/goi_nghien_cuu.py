@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
 from collections import Counter
 from datetime import date
 from pathlib import Path
@@ -20,6 +21,10 @@ NGAY_DAU, NGAY_CUOI, NGAY_THIEU = "2026-11-19", "2026-12-13", "2026-11-23"
 NGAY_VAN_HANH = ("2026-12-14", "2026-12-15", "2026-12-20", "2026-12-21", "2026-12-22", "2026-12-23", "2026-12-24")
 COT = ("n_ci", "mean_ci", "n_speed", "mean_speed", "n_precipitation", "mean_precipitation")
 COT_DAY = COT + ("median_ci", "q25_ci", "q75_ci")
+# Bảng ML đã duyệt (Phase 4A/4B): n nhãn theo tập, kịch bản độ trễ và bốn phương pháp được chấm.
+ML_STAGE_N = {"OOF": 3148, "Validation": 2349, "Test": 1570}
+ML_SCENARIOS = ("t_minus_5", "t_minus_10")
+ML_MODELS = ("B1_fallback", "B2_hist_mean", "B3_hybrid", "RF_selected")
 
 
 def day_type(d: str) -> str:
@@ -141,6 +146,7 @@ def doc_goi_nghien_cuu(src: Path, main12: list[dict], doc_goi) -> dict:
     kpis, ml = _doc(files, "research_kpis.json"), _doc(files, "ml_results.json")
     if kpis.get("fixed") is not True or ml.get("fixed") is not True:
         raise hd.LoiHopDong("research_kpis.json và ml_results.json phải là bảng cố định (fixed = true)")
+    kiem_ml(ml)
     desc = {r["metric"]: r["n"] for r in kpis["description"]}
     if (kpis.get("days"), kpis.get("keys"), desc.get("CI"), desc.get("Speed"), desc.get("Rain")) != \
             (24, cnt["keys"], cnt["ci"], cnt["speed"], cnt["weather"]):
@@ -150,6 +156,30 @@ def doc_goi_nghien_cuu(src: Path, main12: list[dict], doc_goi) -> dict:
             "manifest": {"version": man["version"], "generated_at": man.get("generated_at"), "input": man.get("input"),
                          "dates": dates},
             "counts": dict(cnt), "moc": moc}
+
+
+def kiem_ml(ml: dict) -> None:
+    """Hợp đồng bảng ML cố định (Phase 4A/4B), kiểm sau checksum: đơn vị CI, đủ 24 khóa stage × scenario × model không trùng,
+    n đúng theo tập, số đo hữu hạn. Chỉ kiểm, không sửa hay làm tròn số nào."""
+    if ml.get("fixed") is not True or ml.get("unit") != "CI":
+        raise hd.LoiHopDong("ml_results.json: cần fixed = true và unit = CI")
+    rows = ml.get("rows")
+    if not isinstance(rows, list) or len(rows) != len(ML_STAGE_N) * len(ML_SCENARIOS) * len(ML_MODELS):
+        raise hd.LoiHopDong("ml_results.json: cần đúng 24 dòng stage × scenario × model")
+    seen = set()
+    for r in rows:
+        k = (r.get("stage"), r.get("scenario"), r.get("model"))
+        if k[0] not in ML_STAGE_N or k[1] not in ML_SCENARIOS or k[2] not in ML_MODELS or k in seen:
+            raise hd.LoiHopDong(f"ml_results.json: khóa {k} không hợp lệ hoặc trùng")
+        seen.add(k)
+        if type(r.get("n")) is not int or r["n"] != ML_STAGE_N[k[0]]:
+            raise hd.LoiHopDong(f"ml_results.json {k}: n = {r.get('n')!r}, cần {ML_STAGE_N[k[0]]}")
+        so = [r.get("mae"), r.get("rmse"), r.get("coverage")]
+        if not all(type(x) in (int, float) and math.isfinite(x) and x >= 0 for x in so) or so[2] > 1 or so[1] < so[0]:
+            raise hd.LoiHopDong(f"ml_results.json {k}: MAE/RMSE/coverage không hợp lệ")
+        p = r.get("rf_improvement_pct")
+        if (p is None) != (k[2] == "RF_selected") or (p is not None and (type(p) not in (int, float) or not math.isfinite(p))):
+            raise hd.LoiHopDong(f"ml_results.json {k}: rf_improvement_pct không hợp lệ")
 
 
 def kiem_ngay_van_hanh(d: str, ngay_nghien_cuu: list[str] | None = None) -> None:

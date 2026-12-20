@@ -18,6 +18,7 @@ phát lại phiên đã nhúng sẵn, chạy được khi rút mạng.
 | `hop_dong.py` | Bộ kiểm hợp đồng dữ liệu v1 phía Python | Có |
 | `khung_dynamic.html` | Template sạch: giao diện, bộ kiểm hợp đồng JS, poll, replay, selftest. Không chứa dữ liệu | Có |
 | `kiem_thu_dynamic.py` | Kiểm thử hợp đồng, provider HTTP, selftest trình duyệt, replay offline, đầu-cuối | Có |
+| `kiem_thu_tuong_tac.py` | Kiểm thử tương tác DOM thật (chuột, bàn phím) qua DevTools, thư viện chuẩn; gọi từ `kiem_thu_dynamic.py` | Có |
 | `out/dynamic_demo.html` | Sản phẩm dựng, nhúng Plotly và phiên fixture | **Không** (gửi riêng) |
 | `out/dynamic_quan_sat.html` | Bản nghiên cứu offline nhúng phiên quan sát thật | **Không**, chỉ dùng nội bộ nhóm |
 | `out/kiem_thu_dynamic.json`, `out/*.png` | Bằng chứng kiểm thử | **Không** |
@@ -190,6 +191,9 @@ Timestamp trong frame không bị sửa. Frame LIVE luôn dùng giờ máy.
 (Windows 11, Python 3.11.9). Thêm `--sessions <gói Operational>` để chạy nhóm 7 và `--research <gói Full24>` để chạy nhóm 8;
 kết quả số liệu thật không ghi vào repo.
 
+Bản sửa Phase 6B.1 (lỗi chọn ngày và tua thanh thời gian): 437/437 với đủ `--sessions` và `--research` (Chrome headless,
+Windows 11, Python 3.11.9), gồm 96 ca tương tác DOM thật và 9 ca kiểm metadata ML mới.
+
 | Nhóm | Ca | Nội dung |
 |---|---|---|
 | Hợp đồng (Python) | 28 | 6 fixture hợp lệ; từ chối sai timezone, offset, ngày, mốc, thứ tự giờ, schema, mode, 11/13 hàng, trùng/lạ ID, CI > 1, CI chuỗi, NaN, tốc độ âm, WMO thập phân, cờ hợp lệ mà null, COMPLETE thiếu CI, mã thiếu lạ, age âm; mưa 0 hợp lệ |
@@ -197,9 +201,10 @@ kết quả số liệu thật không ghi vào repo.
 | Quét tĩnh | 4 | Không script/style ngoài, không khóa/token, dữ liệu nhúng chỉ SYNTHETIC, `innerHTML` chỉ nhận icon hằng |
 | Selftest trình duyệt (`file://`, chặn mạng) | 104 + 2 | Gói Research giả (ID main12, ngày 2031): guard nhận/từ chối (ngoài manifest, ngoài danh sách ngày, Operational trùng ngày Research, Operational gắn nhãn Research, frame khác nhãn, trùng ID, UTC, thiếu nhãn, tệp Research rời, trùng khác nội dung), LOO không gồm ngày đang xem, Operational dùng tham chiếu cố định, N/A khi thiếu hoặc n = 0, % chỉ khi mẫu số > 0, phạm vi Tất cả và bộ lọc nguồn, REPLAY ở chế độ theo dõi, nhãn hướng từ routes. Hợp đồng JS, KPI complete/partial, đồng hạng, mưa 0, toàn thiếu, ngưỡng tuổi 360/361/600/601, LIVE/SNAPSHOT/DELAYED/STALE/OFFLINE/NO DATA/REPLAY, lệch đồng hồ, trùng version, mốc lùi, bản sửa, đổi phiên, 304, 404, 429 `Retry-After`, 500, JSON hỏng, timeout, mất mạng và phục hồi, không chồng request, phản hồi muộn, 37 mốc phát lại, một timer, tạm dừng, đặt lại, đổi tab, dừng ở 19:00, tên đường chứa HTML, tệp phiên thiếu mốc |
 | Phát lại offline | 3 | `file://` chặn mạng ở 16:00, 17:05, 19:00 |
+| Tương tác DOM thật | 2 × 10 (demo) + 2 × 38 (tích hợp) | Chrome/Edge headless qua DevTools ở 1366×768 và 1920×1080, sự kiện chuột/bàn phím thật (không gọi hàm đổi state). Mỗi phạm vi Research → Operational → Tất cả: bấm nút phạm vi; Phiên + End/Home/ArrowDown (cuối, đầu, giữa) với header, KPI, heatmap đổi theo; đổi ngày khi đang phát (dừng, về 16:00, không còn timer); thanh thời gian + End/Home/ArrowRight, click 78%, kéo 10% → 50%; tua khi đang phát; phát tiếp từ mốc đã chọn; nút tiến/lùi/đặt lại; 26/11 16:00 (0/12 CI) hiện “—” rồi 16:05, 19:00; quay lại Research. Hồi quy cho lỗi P0-01/P1-01 (Phase 6B.1): trên bản `7002212` chỉ 14/76 ca tích hợp đạt |
 | Đầu-cuối | 6 | Một trang qua provider thật: 16:00 COMPLETE 12/12 → 16:05 PARTIAL 11/12 (→ 16:10), có 304, không từ chối, không NaN, không LIVE, luồng dừng thì STALE |
 | Phiên quan sát (tùy chọn) | 2 + 2 × phiên + 3 | Checksum, `kiem_phien` main12, REPLAY/observed/research_eligible false, giờ đo null → UNKNOWN, CI thiếu giữ null; `file://` chặn mạng ở 16:00, 17:45, 19:00 với nhãn QUAN SÁT, không SYNTHETIC/LIVE, không tọa độ |
-| Research Full24 (tùy chọn) | 26 + selftest tích hợp | Số đếm 24 ngày/10.656/10.221/10.017/10.604, tham chiếu 888 hàng, 24 LOO; 12 bản sửa tạm bị từ chối (sai digest, trùng ID, đổi nhãn, UTC, frame khác nhãn, manifest thiếu ngày, LOO sai ngày, tham chiếu thiếu hàng, KPI lệch số đếm, KPI không cố định, phiên ngoài manifest, sai SHA256SUMS); hai loader từ chối gói của nhau; 26 ngày/11.544 khóa; danh sách ngày Operational; selftest HTML tích hợp (thêm 13 ca số liệu thật: 26/11 16:00 NO_DATA hiện “—”, LOO 01/12, tham chiếu cố định 14/12, 3 đột biến, panel cố định không đổi); 4 trang `file://` chặn mạng; provider phát 14/12 qua HTTP ở trạng thái REPLAY |
+| Research Full24 (tùy chọn) | 26 + selftest tích hợp | Số đếm 24 ngày/10.656/10.221/10.017/10.604, tham chiếu 888 hàng, 24 LOO; 20 bản sửa tạm bị từ chối (sai digest, trùng ID, đổi nhãn, UTC, frame khác nhãn, manifest thiếu ngày, LOO sai ngày, tham chiếu thiếu hàng, KPI lệch số đếm, KPI không cố định, phiên ngoài manifest, sai SHA256SUMS; ML không cố định, stage hoặc unit INVALID, trùng khóa, thiếu dòng, n Test sai, MAE âm, RMSE < MAE); bảng ML gốc qua `kiem_ml` (unit CI, 24 khóa stage × scenario × model, n 3.148/2.349/1.570); hai loader từ chối gói của nhau; 26 ngày/11.544 khóa; danh sách ngày Operational; selftest HTML tích hợp (thêm 13 ca số liệu thật: 26/11 16:00 NO_DATA hiện “—”, LOO 01/12, tham chiếu cố định 14/12, 3 đột biến, panel cố định không đổi); 4 trang `file://` chặn mạng; provider phát 14/12 qua HTTP ở trạng thái REPLAY |
 
 Hồi quy dashboard v2: nhánh này không sửa `dashboard/` (`git diff ee6510a -- dashboard/` rỗng). Dựng lại từ hai gói train
 và bộ OOF commit `88231b1` cho HTML trùng byte với bản đã bàn giao (sha256 `70b29064…`); tab Đối chiếu KPI 217/217,

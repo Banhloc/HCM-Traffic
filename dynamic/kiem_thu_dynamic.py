@@ -1,4 +1,4 @@
-"""Kiểm thử Dynamic Dashboard: hợp đồng, provider HTTP, selftest trình duyệt và luồng đầu-cuối.
+"""Kiểm thử Dynamic Dashboard: hợp đồng, provider HTTP, selftest trình duyệt, tương tác DOM thật và luồng đầu-cuối.
 
     python dynamic/kiem_thu_dynamic.py --fixtures <ZIP dynamic_dashboard_Loc_v1 hoặc thư mục giải nén>
 
@@ -29,6 +29,7 @@ sys.path.insert(0, str(HERE))
 import hop_dong as hd  # noqa: E402
 import tao_demo  # noqa: E402
 import goi_nghien_cuu as gn  # noqa: E402
+import kiem_thu_tuong_tac as ktt  # noqa: E402
 
 OUT = HERE / "out"
 HTML = OUT / "dynamic_demo.html"
@@ -446,6 +447,22 @@ def kiem_nghien_cuu(goi: Path, sessions: Path | None, chrome: str | None, routes
     thu("KPI không khớp số đếm tính lại", sua_json("research_kpis.json", lambda o: o["description"][0].update(n=o["description"][0]["n"] + 1)))
     thu("KPI không đánh dấu cố định", sua_json("research_kpis.json", lambda o: o.update(fixed=False)))
     thu("thêm phiên ngoài manifest", lambda f: f.__setitem__("sessions/2026-11-23.json", f[S1]))
+    # P2-01: metadata ML sai hợp đồng sau checksum (digest đã cập nhật, fixed vẫn true)
+    ML = "ml_results.json"
+    thu("ML không đánh dấu cố định", sua_json(ML, lambda o: o.update(fixed=False)))
+    thu("ML stage dòng đầu = INVALID", sua_json(ML, lambda o: o["rows"][0].update(stage="INVALID")))
+    thu("ML unit = INVALID", sua_json(ML, lambda o: o.update(unit="INVALID")))
+    thu("ML trùng khóa stage × scenario × model", sua_json(ML, lambda o: o["rows"][1].update(
+        {k: o["rows"][0][k] for k in ("stage", "scenario", "model")})))
+    thu("ML thiếu một dòng (23/24)", sua_json(ML, lambda o: o["rows"].pop()))
+    thu("ML n của tập Test sai", sua_json(ML, lambda o: next(r for r in o["rows"] if r["stage"] == "Test").update(n=1571)))
+    thu("ML MAE âm", sua_json(ML, lambda o: o["rows"][2].update(mae=-0.01)))
+    thu("ML RMSE nhỏ hơn MAE", sua_json(ML, lambda o: o["rows"][3].update(rmse=o["rows"][3]["mae"] / 2)))
+    try:
+        gn.kiem_ml(rs["ml"])
+        ok(N, "bảng ML gốc qua kiểm metadata: unit CI, 24 khóa, n 3.148/2.349/1.570", True)
+    except tu_choi as e:
+        ok(N, "bảng ML gốc qua kiểm metadata: unit CI, 24 khóa, n 3.148/2.349/1.570", False, e)
 
     tmp = Path(tempfile.mkdtemp(prefix="dd_rs_"))
     try:
@@ -495,6 +512,7 @@ def kiem_nghien_cuu(goi: Path, sessions: Path | None, chrome: str | None, routes
         ok(N, "HTML tích hợp (cần Chrome và out/dynamic_tich_hop.html)", False, "chưa dựng hoặc không có Chrome")
         return
     kiem_selftest(chrome, html, "selftest tích hợp")
+    ktt.kiem_tuong_tac(chrome, html, ok, "tương tác tích hợp", OUT, ("research", "operational", "all") if sessions else ("research",))
     for q, can in [("scope=research&date=2026-11-26&slot=0", ["RESEARCH FULL24", "Kết quả nghiên cứu Full24", "Cố định"]),
                    ("scope=research&date=2026-12-01&slot=21", ["không gồm ngày này", "Khám phá theo phạm vi · Research"]),
                    ("scope=all&slot=21", ["Mô tả mở rộng", "Tất cả hiện có (26)" if sessions else "Tất cả hiện có"]),
@@ -542,6 +560,7 @@ def main() -> None:
     if chrome:
         print("4. Selftest trình duyệt"); kiem_selftest(chrome)
         print("5. Replay offline"); kiem_offline(chrome)
+        print("5b. Tương tác DOM thật (chuột, bàn phím)"); ktt.kiem_tuong_tac(chrome, HTML, ok, "tương tác demo", pham_vi=())
         print("6. Đầu-cuối qua provider"); kiem_dau_cuoi(chrome, a.fixtures)
     else:
         print("Bỏ phần trình duyệt (không tìm thấy Chrome hoặc --bo-trinh-duyet)")
