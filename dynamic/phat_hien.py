@@ -129,7 +129,7 @@ def doc_phat_hien(files: dict[str, bytes], kpis: dict) -> dict:
             ["Bỏ lần lượt từng ngày",
              f"hiệu CI trong {_kh(_f(e('CI', 'week'), 'loo_min'), _f(e('CI', 'week'), 'loo_max'), 5)}, giữ dấu "
              f"{e('CI', 'week')['same_sign']}/24 lần",
-             "Bỏ lần lượt từng ngày.", "5B/effects"],
+             "Kiểm tra độ ổn định của hiệu cuối tuần.", "5B/effects"],
             ["Mưa − khô, CI",
              f"gộp {vn(_f(rp, 'point'), 5)} {_kh(_f(rp, 'low'), _f(rp, 'high'), 5)} → cân bằng ô hướng × giờ "
              f"{vn(_f(rcl, 'point'), 5)} {_kh(_f(rcl, 'low'), _f(rcl, 'high'), 5)} (khoảng chứa 0)",
