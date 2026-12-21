@@ -102,6 +102,16 @@ code, .mono { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; f
 .ftab td.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .ftab tr.best td { font-weight: 650; }
 .fnote { font-size: 13px; color: var(--ink2); margin: 8px 0 0; }
+.ftab td.lag { color: var(--ink2); font-size: 13px; white-space: nowrap; }
+.ftab tr.sep td { border-top: 2px solid var(--hair); }
+.ins { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 24px; margin-top: 6px; }
+@media (max-width: 1100px) { .ins { grid-template-columns: 1fr; } }
+.ins h3 { font-size: 14.5px; margin: 10px 0 2px; color: var(--ink); }
+.ins dl { margin: 0; }
+.ins dt { font-size: 13.5px; font-weight: 650; color: var(--ink); margin-top: 8px; }
+.ins dd { margin: 2px 0 0; font-size: 14px; font-variant-numeric: tabular-nums; }
+.ins dd small { display: block; font-size: 12.5px; color: var(--ink2); }
+#insights .hd2 { flex-wrap: nowrap; }
 
 /* replay */
 .replay { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
@@ -286,7 +296,11 @@ code, .mono { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; f
   </section>
   <section class="grid g-2" id="fixed" hidden>
     <div class="card" id="fx-res"><div class="hd2"><div><h2>Kết quả nghiên cứu Full24</h2><p class="desc">Số chính thức từ research_kpis.json. Không tính lại khi đổi phạm vi hay bộ lọc.</p></div><span class="fixchip">Cố định</span></div><div id="fx-res-body"></div></div>
-    <div class="card" id="fx-ml"><div class="hd2"><div><h2>Kết quả mô hình dự báo CI</h2><p class="desc">Bảng cố định Phase 4A/4B (ml_results.json), MAE theo CI. Không tạo dự báo cho ngày mới.</p></div><span class="fixchip">Cố định</span></div><div id="fx-ml-body"></div></div>
+    <div class="card" id="fx-ml"><div class="hd2"><div><h2>Kết quả mô hình dự báo CI</h2><p class="desc">Bảng cố định Phase 4A/4B (ml_results.json): MAE theo CI qua OOF train CV, Validation và Test cho hai độ trễ, RMSE trên Test. Không tạo dự báo cho ngày mới.</p></div><span class="fixchip">Cố định</span></div><div id="fx-ml-body"></div></div>
+  </section>
+  <section class="card" id="insights" style="margin-top:16px" hidden>
+    <div class="hd2"><div><h2>Phát hiện EDA đã duyệt · Full24</h2><p class="desc" id="ins-desc">Lấy nguyên từ bảng tổng hợp 5A/5B đã duyệt; không tính lại khi đổi phạm vi, ngày hay mốc. Mô tả trong mẫu 12 hướng, 24 ngày; không suy luận nhân quả.</p></div><span class="fixchip">Cố định</span></div>
+    <div class="ins" id="ins-body"></div>
   </section>
   <section class="grid g-log">
     <div class="card"><h2>Nhật ký cập nhật</h2><p class="desc">Mỗi lần tải, frame nhận, frame bị từ chối và lỗi kết nối, mới nhất ở trên. Giờ ở cột đầu là giờ máy đang xem.</p><div class="log" id="log"></div></div>
@@ -993,23 +1007,42 @@ function renderFixed() {
   for (const [k, v] of rows) { const tr = el('tr'); tr.append(el('th', null, k), el('td', null, v)); t.appendChild(tr); }
   const b1 = $('fx-res-body'); b1.append(t, el('p', 'fnote', 'Khoảng 95%: bootstrap 10.000 lượt lấy nguyên ngày, phân tầng 16 ngày thường / 8 ngày cuối tuần, seed 42. Mô tả trong mẫu 12 hướng, không suy luận nhân quả, không đại diện toàn TP.HCM.'));
   const ML = RS.ml.rows, get = (st, sc, m) => ML.find(r => r.stage === st && r.scenario === sc && r.model === m);
-  const models = ['RF_selected', 'B3_hybrid', 'B2_hist_mean', 'B1_fallback'], cols = [['OOF', 't_minus_5'], ['OOF', 't_minus_10'], ['Test', 't_minus_5'], ['Test', 't_minus_10']];
-  const t2 = el('table', 'ftab'), hd = el('tr'); hd.appendChild(el('th', null, 'Phương pháp'));
-  for (const [st, sc] of cols) { const th = el('th', 'n', `${st} ${sc.replace('t_minus_', 't − ')}`); th.appendChild(el('small', null, 'MAE (CI)')); hd.appendChild(th); }
+  const models = ['RF_selected', 'B3_hybrid', 'B2_hist_mean', 'B1_fallback'], stages = ['OOF', 'Validation', 'Test'];
+  const t2 = el('table', 'ftab'), hd = el('tr'); hd.append(el('th', null, 'Phương pháp'), el('th', null, 'Độ trễ'));
+  for (const st of stages) { const th = el('th', 'n', st === 'OOF' ? 'OOF (CV train)' : st); th.appendChild(el('small', null, 'MAE (CI)')); hd.appendChild(th); }
+  { const th = el('th', 'n', 'Test'); th.appendChild(el('small', null, 'RMSE (CI)')); hd.appendChild(th); }
   t2.appendChild(hd);
-  for (const m of models) {
-    const tr = el('tr', m === 'RF_selected' ? 'best' : null); tr.appendChild(el('td', null, m));
-    for (const [st, sc] of cols) {
-      const r = get(st, sc, m), td = el('td', 'n', r ? nfv(r.mae, 4) : '—');
-      if (r && r.rf_improvement_pct != null) td.appendChild(el('small', null, `RF −${nfv(r.rf_improvement_pct, 1)}%`));
-      tr.appendChild(td);
-    }
-    t2.appendChild(tr);
+  for (const sc of ['t_minus_5', 't_minus_10']) {
+    models.forEach((m, i) => {
+      const tr = el('tr', [m === 'RF_selected' ? 'best' : '', i === 0 && sc === 't_minus_10' ? 'sep' : ''].join(' ').trim() || null);
+      tr.append(el('td', null, m), el('td', 'lag', sc.replace('t_minus_', 't − ')));
+      for (const st of stages) {
+        const r = get(st, sc, m), td = el('td', 'n', r ? nfv(r.mae, 4) : '—');
+        if (r && r.rf_improvement_pct != null) td.appendChild(el('small', null, `RF −${nfv(r.rf_improvement_pct, 1)}%`));
+        tr.appendChild(td);
+      }
+      const rt = get('Test', sc, m); tr.appendChild(el('td', 'n', rt ? nfv(rt.rmse, 4) : '—'));
+      t2.appendChild(tr);
+    });
   }
   const ns = st => (ML.find(r => r.stage === st) || {}).n;
   const mlNote = el('p', 'fnote', `n: OOF ${fint(ns('OOF'))} · Validation ${fint(ns('Validation'))} · Test ${fint(ns('Test'))}. Dòng nhỏ: RF giảm MAE so với phương pháp đó. ${RS.ml.limits || ''}`);
   mlNote.title = 'RF giảm MAE = 100 × (MAE so sánh − MAE RF) / MAE so sánh';
   $('fx-ml-body').append(t2, mlNote);
+  renderInsights();
+}
+function renderInsights() {
+  const I = RS && RS.insights, sec = $('insights'); sec.hidden = !I; if (!I) return;
+  const body = $('ins-body'); body.textContent = '';
+  for (const g of I.nhom) {
+    const box = el('div'); box.appendChild(el('h3', null, g.ten));
+    const dl = el('dl');
+    for (const [k, v, note, src] of g.dong) {
+      dl.appendChild(el('dt', null, k));
+      const dd = el('dd', null, v); dd.appendChild(el('small', null, `${note} Nguồn: ${src}.`)); dl.appendChild(dd);
+    }
+    box.appendChild(dl); body.appendChild(box);
+  }
 }
 let prevSlotFrame = null;
 function render() {
@@ -1326,11 +1359,11 @@ async function runSelfTest() {
       rjr('đánh dấu Operational thành Research', p => relabel(p, 'research'));
       rjr('timezone UTC', p => { p.timezone = 'UTC'; p.frames.forEach(f => { f.timezone = 'UTC'; }); });
     }
-    render(); const fx = $('fixed').innerHTML, ft = $('fixed').textContent;
-    ok('panel cố định: số Full24 và bảng ML', !$('fixed').hidden && ft.includes(realRS.kpis.peak.find(r => r.metric === 'CI').time_slot) && ft.includes(fint(realRS.kpis.description.find(r => r.metric === 'CI').n)) && ft.includes(nfv(realRS.kpis.week.find(r => r.metric === 'CI').gap, 4)) && ft.includes(nfv(realRS.ml.rows.find(r => r.stage === 'Test' && r.scenario === 't_minus_5' && r.model === 'RF_selected').mae, 4)) && $('fx-ml-body').querySelectorAll('tr').length === 5, ft.slice(0, 200));
+    render(); const fx = $('fixed').innerHTML + $('insights').innerHTML, ft = $('fixed').textContent;
+    ok('panel cố định: số Full24 và bảng ML', !$('fixed').hidden && ft.includes(realRS.kpis.peak.find(r => r.metric === 'CI').time_slot) && ft.includes(fint(realRS.kpis.description.find(r => r.metric === 'CI').n)) && ft.includes(nfv(realRS.kpis.week.find(r => r.metric === 'CI').gap, 4)) && ft.includes(nfv(realRS.ml.rows.find(r => r.stage === 'Test' && r.scenario === 't_minus_5' && r.model === 'RF_selected').mae, 4)) && ft.includes('Validation') && ft.includes(nfv(realRS.ml.rows.find(r => r.stage === 'Test' && r.scenario === 't_minus_5' && r.model === 'RF_selected').rmse, 4)) && ft.includes(nfv(realRS.ml.rows.find(r => r.stage === 'Validation' && r.scenario === 't_minus_10' && r.model === 'B3_hybrid').mae, 4)) && $('fx-ml-body').querySelectorAll('tr').length === 9, ft.slice(0, 200));
     let same = true;
-    for (const sc of ['operational', 'all', 'research', 'demo', 'all']) { setScope(sc); if ($('fixed').innerHTML !== fx) same = false; }
-    S.rep.flt.research = false; setScope('all'); if ($('fixed').innerHTML !== fx) same = false; S.rep.flt.research = true; setScope('all');
+    for (const sc of ['operational', 'all', 'research', 'demo', 'all']) { setScope(sc); if ($('fixed').innerHTML + $('insights').innerHTML !== fx) same = false; }
+    S.rep.flt.research = false; setScope('all'); if ($('fixed').innerHTML + $('insights').innerHTML !== fx) same = false; S.rep.flt.research = true; setScope('all');
     ok('panel cố định không đổi khi đổi phạm vi hoặc bộ lọc', same);
     setScope(keepScope);
   }
