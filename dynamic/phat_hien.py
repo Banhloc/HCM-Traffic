@@ -95,7 +95,7 @@ def doc_phat_hien(files: dict[str, bytes], kpis: dict) -> dict:
             ["Mặt nạ hợp lệ riêng từng biến",
              f"CI {vn(int(I['valid_ci']), 0)} · tốc độ {vn(int(I['valid_speed']), 0)} · thời tiết {vn(int(I['valid_weather']), 0)} "
              f"trên {vn(int(I['N']), 0)} khóa; đủ cả ba {vn(chung, 0)}",
-             "Ô thiếu giữ trống, không điền 0; mỗi phép tính dùng mặt nạ của chính biến đó.", "5A/integrity"],
+             "Mỗi biến chỉ dùng các khóa hợp lệ của chính nó.", "5A/integrity"],
             ["Lọc đủ phiên (đủ 37 mốc cả ba chỉ tiêu)",
              f"loại {vn(chung - giu, 0)}/{vn(chung, 0)} khóa chung, còn {vn(giu, 0)} khóa từ {rC['sessions']}/{rA['sessions']} hướng-ngày",
              "Không dùng làm mẫu chính.", "5A/integrity, 5B/retention"],
@@ -103,37 +103,37 @@ def doc_phat_hien(files: dict[str, bytes], kpis: dict) -> dict:
              f"CI trung bình {vn(_f(rA, 'pooled'), 5)} → {vn(_f(rC, 'pooled'), 5)}; tốc độ {vn(_f(sA, 'pooled'), 3)} → "
              f"{vn(_f(sC, 'pooled'), 3)} km/h; hiệu cuối tuần CI {vn(_f(rA, 'day_gap'), 5)} → {vn(_f(rC, 'day_gap'), 5)}, "
              f"tốc độ {vn(_f(sA, 'day_gap'), 3, True)} → {vn(_f(sC, 'day_gap'), 3, True)} km/h theo ngày ({vn(_f(sC, 'pool_gap'), 3, True)} khi gộp)",
-             "Thay đổi thành phần và trọng số mẫu, chưa chứng minh cơ chế thiếu dữ liệu.", "5B/retention"],
+             "Lọc phiên đủ làm thay đổi thành phần mẫu.", "5B/retention"],
         ]},
         {"ten": "2 · Thời gian và hướng tuyến", "dong": [
             ["Đỉnh của đường trung bình cân bằng ngày",
              f"CI cao nhất {pci['time_slot']} ({vn(_f(pci, 'value'), 5)}); tốc độ thấp nhất {psp['time_slot']} ({vn(_f(psp, 'value'), 3)} km/h)",
-             "Đỉnh từng ngày phân tán; 17:55 không phải giờ cao điểm cố định của mọi ngày.", "5A/peak"],
+             "Đỉnh của từng ngày lệch nhau quanh mốc này.", "5A/peak"],
             ["Cửa sổ 15 phút có CI cao nhất",
              f"[{wmax['time_slot']}; {wmax['end_exclusive']}) · CI {vn(_f(wmax, 'CI_daily'), 5)}", "Trung bình cân bằng ngày.", "5A/window15"],
             [f"{nhan.get(D430, D430)}",
              f"top 3 CI trong {rk['days_top3']}/24 ngày; CI trung bình theo ngày {vn(_f(rk, 'mean'), 5)}, hạng {rk['rank']}",
              "Thứ hạng trong mẫu 12 hướng.", "5B/ranking"],
             ["Xếp hạng 12 hướng theo CI trung bình theo ngày (số ngày thuộc top 3)", xep,
-             "Mỗi ngày cùng trọng số; chỉ mô tả trong mẫu.", "5B/ranking, 5A/routes"],
+             "Mỗi ngày có cùng trọng số.", "5B/ranking, 5A/routes"],
             ["Hai chiều Nguyễn Oanh (1166 − 9f53)",
              f"CI {vn(_f(e('CI', 'paired'), 'point'), 5, True)} {_kh(_f(e('CI', 'paired'), 'low'), _f(e('CI', 'paired'), 'high'), 5)} "
              f"trên {vn(pairs, 0)} cặp cùng ngày, cùng mốc",
-             "Bình quân đều 24 ngày; một cặp đối hướng.", "5B/effects, pair_days"],
+             "Trung bình đều 24 ngày.", "5B/effects, pair_days"],
         ]},
         {"ten": "3 · Cuối tuần và mưa", "dong": [
             ["Cuối tuần so với ngày thường (mẫu chính)",
              f"CI {vn(_f(wp, 'point'), 2)}% {_kh(_f(wp, 'low'), _f(wp, 'high'), 2, True)}; tốc độ {vn(_f(sp, 'point'), 2, True)}% "
              f"{_kh(_f(sp, 'low'), _f(sp, 'high'), 2, True)}",
-             "Khoảng bootstrap 95% theo cụm ngày đã duyệt; độ nhạy lọc đủ phiên ở nhóm 1.", "5B/effects"],
+             "Khoảng 95% từ bootstrap theo ngày.", "5B/effects"],
             ["Bỏ lần lượt từng ngày",
              f"hiệu CI trong {_kh(_f(e('CI', 'week'), 'loo_min'), _f(e('CI', 'week'), 'loo_max'), 5)}, giữ dấu "
              f"{e('CI', 'week')['same_sign']}/24 lần",
-             "Kiểm tra độ ổn định, tách riêng khỏi khoảng bootstrap.", "5B/effects"],
+             "Bỏ lần lượt từng ngày.", "5B/effects"],
             ["Mưa − khô, CI",
              f"gộp {vn(_f(rp, 'point'), 5)} {_kh(_f(rp, 'low'), _f(rp, 'high'), 5)} → cân bằng ô hướng × giờ "
              f"{vn(_f(rcl, 'point'), 5)} {_kh(_f(rcl, 'low'), _f(rcl, 'high'), 5)} (khoảng chứa 0)",
-             "Thành phần mẫu mưa khác nhau theo giờ và loại ngày; không suy ra mưa làm giảm ùn tắc.", "5B/effects"],
+             "Mưa dồn vào đầu phiên và cuối tuần nên kết quả đổi theo cách gộp.", "5B/effects"],
             ["Mưa − khô, tốc độ",
              f"gộp {vn(_f(e('Speed', 'rain_pool'), 'point'), 3, True)} → cân bằng ô {vn(_f(e('Speed', 'rain_cell'), 'point'), 3, True)} km/h",
              "Kết quả phụ thuộc cách tổng hợp.", "5B/effects"],
@@ -141,17 +141,17 @@ def doc_phat_hien(files: dict[str, bytes], kpis: dict) -> dict:
         {"ten": "4 · Tương quan và phụ thuộc (thăm dò)", "dong": [
             ["CI và tốc độ cùng khóa",
              f"Pearson {vn(_f(cs, 'pearson'), 3)}, Spearman {vn(_f(cs, 'spearman'), 3)} (n {vn(int(cs['n']), 0)})",
-             "Hai chỉ số tính từ cùng một nguồn giao thông, không độc lập.", "5B/correlations"],
+             "Hai chỉ số cùng tính từ dữ liệu TomTom.", "5B/correlations"],
             ["Lượng mưa và CI",
              f"Pearson {vn(_f(rc, 'pearson'), 3)}, Spearman {vn(_f(rc, 'spearman'), 3)} (n {vn(int(rc['n']), 0)})",
-             "Gần 0; không suy luận nhân quả.", "5B/correlations"],
+             "Gần như không có liên hệ.", "5B/correlations"],
             ["Mật độ đèn tín hiệu/km và CI theo ngày",
              f"Pearson {vn(_f(inf, 'pearson'), 3)}, Spearman {vn(_f(inf, 'spearman'), 3)} trên {inf['n']} hướng, {inf['roads']} đường",
-             "Hạ tầng ở mức thăm dò; có thể bị nhiễu bởi loại đường và nhu cầu.", "5B/infra"],
+             "Chỉ có 12 điểm, mang tính thăm dò.", "5B/infra"],
             ["CI cách nhau 30 phút trong phiên",
              f"Pearson gộp {vn(_f(lag, 'pearson'), 3)} trên {vn(int(lag['n']), 0)} cặp → {vn(_f(lad, 'centered'), 3)} sau khi loại nhịp giờ "
              "và trừ mức nền từng phiên",
-             "Phần lớn tương quan đến từ mức nền; không phải độ chính xác dự báo.", "5B/lags, lag_adjusted"],
+             "Mức nền từng phiên và nhịp theo giờ tạo phần lớn tương quan.", "5B/lags, lag_adjusted"],
         ]},
     ]
     return {"fixed": True, "nguon": "phase5_Loc_research_content_v1 · bảng 5A/5B đã duyệt", "nhom": nhom}

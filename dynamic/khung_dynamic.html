@@ -201,7 +201,7 @@ code, .mono { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; f
       <div class="logo" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg></div>
       <div>
         <h1>HCM-Traffic · Giám sát ùn tắc giờ cao điểm chiều</h1>
-        <div class="sub">12 hướng tuyến · mốc 5 phút từ 16:00 đến 19:00 · Dynamic Dashboard v1 (hợp đồng dữ liệu 1.0)</div>
+        <div class="sub">12 hướng tuyến · mốc 5 phút từ 16:00 đến 19:00</div>
       </div>
       <div class="grow"></div>
       <span class="synth" id="synth" hidden><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 3 2 20h20L12 3z"/><path d="M12 10v4M12 17.5v.5"/></svg><span id="synth-txt">SYNTHETIC DEMO · simulated stream</span></span>
@@ -264,50 +264,48 @@ code, .mono { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; f
 
   <section class="grid g-main">
     <div class="card">
-      <div class="hd2"><div><h2>Diễn biến CI trong phiên</h2><p class="desc">Mỗi ô là một hướng tại một mốc; phiên lấp dần khi có frame mới. Ô xám: frame đã phát nhưng hướng đó thiếu CI. Khung đen: mốc đang xem.</p></div>
+      <div class="hd2"><div><h2>Diễn biến CI trong phiên</h2><p class="desc">Mỗi ô là một hướng tại một mốc. Ô xám là thiếu CI, khung đen là mốc đang xem.</p></div>
         <div class="cilegend"><span>CI 0</span><span class="ramp"></span><span>1</span><span class="sw"></span><span>thiếu</span></div></div>
       <div class="chart" id="c-heat"></div>
     </div>
     <div class="card">
       <h2 id="t-bar">CI từng hướng tại mốc</h2>
-      <p class="desc">Thứ tự hướng cố định theo danh mục, không xếp theo giá trị. Vạch đứng là CI tham chiếu cùng hướng, cùng mốc, cùng loại ngày: Research so với các ngày Research khác (không gồm ngày đang xem), Operational so với tham chiếu cố định 24 ngày, mô phỏng so với lịch sử mô phỏng. Không có tham chiếu thì không vẽ.</p>
+      <p class="desc">Sắp xếp cố định theo danh mục tuyến. Vạch đứng là mức tham chiếu cùng hướng, cùng mốc.</p>
       <div class="chart" id="c-bar"></div>
     </div>
   </section>
 
   <section class="card" style="margin-top:16px">
-    <div class="hd2"><div><h2>12 hướng tuyến</h2><p class="desc">Giá trị thiếu hiển thị “—” kèm lý do, không thay bằng 0. Thời tiết không có thì không suy ra là trời khô.</p></div></div>
+    <div class="hd2"><div><h2>12 hướng tuyến</h2><p class="desc">Dấu “—” là thiếu dữ liệu, kèm lý do.</p></div></div>
     <div class="dirs" id="dirs"></div>
   </section>
 
   <section class="grid g-3">
-    <div class="card"><h2>CI trung bình theo mốc</h2><p class="desc">Trung bình đều trên các hướng có CI hợp lệ; di chuột để xem n.</p><div class="chart sm" id="c-ci"></div></div>
-    <div class="card"><h2>Tốc độ trung bình theo mốc</h2><p class="desc">km/h, trung bình đều trên các hướng có tốc độ hợp lệ.</p><div class="chart sm" id="c-sp"></div></div>
-    <div class="card"><h2>Lượng mưa theo mốc</h2><p class="desc">mm, trung bình trên các hướng có thời tiết hợp lệ; không cộng cửa sổ chồng lấn.</p><div class="chart sm" id="c-rain"></div></div>
+    <div class="card"><h2>CI trung bình theo mốc</h2><p class="desc">Trung bình các hướng có CI hợp lệ.</p><div class="chart sm" id="c-ci"></div></div>
+    <div class="card"><h2>Tốc độ trung bình theo mốc</h2><p class="desc">Trung bình các hướng có tốc độ hợp lệ (km/h).</p><div class="chart sm" id="c-sp"></div></div>
+    <div class="card"><h2>Lượng mưa theo mốc</h2><p class="desc">Trung bình các hướng có dữ liệu thời tiết (mm).</p><div class="chart sm" id="c-rain"></div></div>
   </section>
 
   <section class="card" id="explore" style="margin-top:16px" hidden>
-    <div class="hd2"><div><h2 id="ex-title">Khám phá theo phạm vi</h2><p class="desc" id="ex-desc"></p></div><span class="tagx" id="ex-tag" hidden>Mô tả mở rộng · không phải kết quả nghiên cứu</span></div>
+    <div class="hd2"><div><h2 id="ex-title">Khám phá theo phạm vi</h2><p class="desc" id="ex-desc"></p></div><span class="tagx" id="ex-tag" hidden>Mô tả mở rộng</span></div>
     <div class="exk" id="ex-kpis"></div>
     <div class="grid g-2" style="margin-top:4px">
-      <div><h3 class="h3">CI trung bình theo ngày</h3><p class="desc">Bình quân các số đo CI hợp lệ trong ngày; di chuột để xem n.</p><div class="chart sm" id="c-days"></div></div>
-      <div><h3 class="h3">CI trung bình theo mốc, ngày thường và cuối tuần</h3><p class="desc">Bình quân các số đo CI hợp lệ cùng mốc trong phạm vi đang chọn.</p><div class="chart sm" id="c-prof"></div></div>
+      <div><h3 class="h3">CI trung bình theo ngày</h3><p class="desc">Trung bình CI hợp lệ của từng ngày.</p><div class="chart sm" id="c-days"></div></div>
+      <div><h3 class="h3">CI trung bình theo mốc, ngày thường và cuối tuần</h3><p class="desc">Trung bình CI theo mốc, tách ngày thường và cuối tuần.</p><div class="chart sm" id="c-prof"></div></div>
     </div>
   </section>
   <section class="grid g-2" id="fixed" hidden>
-    <div class="card" id="fx-res"><div class="hd2"><div><h2>Kết quả nghiên cứu Full24</h2><p class="desc">Số chính thức từ research_kpis.json. Không tính lại khi đổi phạm vi hay bộ lọc.</p></div><span class="fixchip">Cố định</span></div><div id="fx-res-body"></div></div>
-    <div class="card" id="fx-ml"><div class="hd2"><div><h2>Kết quả mô hình dự báo CI</h2><p class="desc">Bảng cố định Phase 4A/4B (ml_results.json): MAE theo CI qua OOF train CV, Validation và Test cho hai độ trễ, RMSE trên Test. Không tạo dự báo cho ngày mới.</p></div><span class="fixchip">Cố định</span></div><div id="fx-ml-body"></div></div>
+    <div class="card" id="fx-res"><div class="hd2"><div><h2>Kết quả nghiên cứu Full24</h2><p class="desc">Số liệu chính thức của báo cáo, không đổi theo bộ lọc.</p></div><span class="fixchip">Cố định</span></div><div id="fx-res-body"></div></div>
+    <div class="card" id="fx-ml"><div class="hd2"><div><h2>Kết quả mô hình dự báo CI</h2><p class="desc">MAE của từng phương pháp qua ba giai đoạn đánh giá và hai độ trễ, kèm RMSE trên phần Test.</p></div><span class="fixchip">Cố định</span></div><div id="fx-ml-body"></div></div>
   </section>
   <section class="card" id="insights" style="margin-top:16px" hidden>
-    <div class="hd2"><div><h2>Phát hiện EDA đã duyệt · Full24</h2><p class="desc" id="ins-desc">Lấy nguyên từ bảng tổng hợp 5A/5B đã duyệt; không tính lại khi đổi phạm vi, ngày hay mốc. Mô tả trong mẫu 12 hướng, 24 ngày; không suy luận nhân quả.</p></div><span class="fixchip">Cố định</span></div>
+    <div class="hd2"><div><h2>Phát hiện EDA đã duyệt · Full24</h2><p class="desc" id="ins-desc">Các phát hiện chính trong báo cáo, không đổi theo bộ lọc.</p></div><span class="fixchip">Cố định</span></div>
     <div class="ins" id="ins-body"></div>
   </section>
-  <section class="grid g-log">
-    <div class="card"><h2>Nhật ký cập nhật</h2><p class="desc">Mỗi lần tải, frame nhận, frame bị từ chối và lỗi kết nối, mới nhất ở trên. Giờ ở cột đầu là giờ máy đang xem.</p><div class="log" id="log"></div></div>
-    <div class="card prov"><h2>Nguồn và quy ước</h2>
-      <dl id="prov"></dl>
-    </div>
+  <section class="grid">
+    <div class="card"><h2>Nhật ký cập nhật</h2><p class="desc">Các lần tải dữ liệu và lỗi kết nối, mới nhất ở trên.</p><div class="log" id="log"></div></div>
   </section>
+  <dl id="prov" hidden></dl>
   <p class="foot" id="foot"></p>
   <pre id="selftest-json" hidden></pre>
 </main>
@@ -522,7 +520,7 @@ function refFor(f, id) {
   const v = src && src.rows[`${id}|${f.time_slot}|${dt}`]; if (!v) return null;
   const g = c => v[src.cols.indexOf(c)];
   return { mean: g('mean_ci'), n: g('n_ci'), days: src.days[dt], kind: sc, dt,
-    label: sc === 'research' ? `TB ${DT_VI[dt]} Research khác, không gồm ngày này` : `TB cố định ${DT_VI[dt]} · Research 24 ngày` };
+    label: sc === 'research' ? `TB ${DT_VI[dt]} khác, không gồm ngày này` : `TB cố định ${DT_VI[dt]} · Research 24 ngày` };
 }
 const pctOf = (v, b) => v == null || b == null || !(b > 0) ? null : 100 * (v - b) / b;
 const fint = n => n == null ? '—' : n.toLocaleString('vi-VN');
@@ -954,9 +952,9 @@ function renderExplore() {
   const e = explore(ix);
   $('ex-title').textContent = `Khám phá theo phạm vi · ${SCOPE_VI[sc]}`;
   $('ex-tag').hidden = sc !== 'all';
-  $('ex-desc').textContent = sc === 'research' ? 'Tính lại từ các phiên Research đã kiểm để khám phá. Số chính thức nằm ở panel cố định bên dưới.'
-    : sc === 'operational' ? 'Chỉ các phiên vận hành đã nhận và đạt QC. Không thuộc thống kê nghiên cứu, không dùng cho ML.'
-    : 'Hợp nhất Research và Operational theo khóa duy nhất ngày × mốc × hướng. Chỉ để mô tả mở rộng: không thay kết quả nghiên cứu, không dùng cho ML, không gồm dữ liệu mô phỏng.';
+  $('ex-desc').textContent = sc === 'research' ? 'Tính lại theo phạm vi đang chọn. Số chính thức ở bảng cố định bên dưới.'
+    : sc === 'operational' ? 'Các phiên vận hành đạt QC, chỉ để xem thêm ngoài kỳ nghiên cứu.'
+    : 'Gộp Research và Operational, mỗi ngày × mốc × hướng tính một lần.';
   const box = $('ex-kpis'); box.textContent = '';
   const tile = (k, v, sub) => { const d = el('div'); d.append(el('span', 'k', k), el('span', 'v', v), el('span', 's', sub)); box.appendChild(d); };
   tile('Số ngày thực có', fint(e.days), `${e.nr} Research · ${e.no} Operational`);
@@ -1007,7 +1005,7 @@ function renderFixed() {
   ];
   const t = el('table', 'ftab');
   for (const [k, v] of rows) { const tr = el('tr'); tr.append(el('th', null, k), el('td', null, v)); t.appendChild(tr); }
-  const b1 = $('fx-res-body'); b1.append(t, el('p', 'fnote', 'Khoảng 95%: bootstrap 10.000 lượt lấy nguyên ngày, phân tầng 16 ngày thường / 8 ngày cuối tuần, seed 42. Mô tả trong mẫu 12 hướng, không suy luận nhân quả, không đại diện toàn TP.HCM.'));
+  const b1 = $('fx-res-body'); b1.append(t, el('p', 'fnote', 'Khoảng 95% từ 10.000 lượt bootstrap theo ngày. Kết quả mô tả mẫu 12 hướng × 24 ngày.'));
   const ML = RS.ml.rows, get = (st, sc, m) => ML.find(r => r.stage === st && r.scenario === sc && r.model === m);
   const models = ['RF_selected', 'B3_hybrid', 'B2_hist_mean', 'B1_fallback'], stages = ['OOF', 'Validation', 'Test'];
   const t2 = el('table', 'ftab'), hd = el('tr'); hd.append(el('th', null, 'Phương pháp'), el('th', null, 'Độ trễ'));
@@ -1028,7 +1026,7 @@ function renderFixed() {
     });
   }
   const ns = st => (ML.find(r => r.stage === st) || {}).n;
-  const mlNote = el('p', 'fnote', `n: OOF ${fint(ns('OOF'))} · Validation ${fint(ns('Validation'))} · Test ${fint(ns('Test'))}. Dòng nhỏ: RF giảm MAE so với phương pháp đó. ${RS.ml.limits || ''}`);
+  const mlNote = el('p', 'fnote', `n: OOF ${fint(ns('OOF'))} · Validation ${fint(ns('Validation'))} · Test ${fint(ns('Test'))}. Dòng nhỏ là mức RF giảm MAE so với phương pháp đó.`);
   mlNote.title = 'RF giảm MAE = 100 × (MAE so sánh − MAE RF) / MAE so sánh';
   $('fx-ml-body').append(t2, mlNote);
   renderInsights();
@@ -1051,7 +1049,8 @@ function render() {
   const f = curFrame(), frames = curFrames(), cat = catalogOf(f);
   const prev = f ? frames.get(SLOTS[SLOTS.indexOf(f.time_slot) - 1]) : null;
   renderStatus(); renderReplayCtl(); renderKpis(f, prev, cat); renderDirs(f, cat); renderCharts(f, frames, cat); renderExplore(); renderFixed(); renderLog(); renderProv(f);
-  $('foot').textContent = `Dữ liệu ${f && f.source_mode === 'SYNTHETIC' ? 'MÔ PHỎNG (SYNTHETIC)' : isObs(f) ? `QUAN SÁT PHÁT LẠI · ${SCOPE_VI[scopeOf(f)] || '?'} (REPLAY, chỉ dùng nội bộ nhóm)` : f ? f.source_mode : '—'} · Không suy luận nhân quả · Hợp đồng DYNAMIC_DASHBOARD_DATA_CONTRACT_v1 · Plotly nhúng sẵn, không tải tài nguyên ngoài`;
+  $('foot').textContent = f && f.source_mode === 'SYNTHETIC' ? 'Dữ liệu mô phỏng để trình diễn, không phải quan sát thật.'
+    : 'Nguồn dữ liệu (TomTom Traffic Flow, Open-Meteo, © OpenStreetMap contributors) và phạm vi nghiên cứu (24 ngày · 12 hướng).';
   prevSlotFrame = f;
 }
 
