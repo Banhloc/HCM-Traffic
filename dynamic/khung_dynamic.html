@@ -247,6 +247,21 @@ body { font-family: "Poppins", system-ui, -apple-system, "Segoe UI", sans-serif;
 .scrub input[type=range] { accent-color: var(--teal); }
 .t-ok { background: #e3f5ea; color: #0b5c55; } .t-info { background: #eef8d2; color: #4a5a12; }
 .foot { color: var(--ink2); }
+/* ---------- 3 tab ---------- */
+.tabs { max-width: 1384px; margin: 16px auto 0; display: flex; gap: 10px; flex-wrap: wrap; }
+.tabs button { border: 1px solid var(--ring); background: var(--surface); color: var(--ink); padding: 9px 22px; border-radius: 8px; font-weight: 600; font-size: 14px; cursor: pointer; }
+.tabs button:not([aria-selected="true"]):hover:not(:disabled) { background: #f2f9f4; }
+.tabs button[aria-selected="true"] { background: var(--deep); border-color: var(--deep); color: #fff; }
+.tabs button:disabled { opacity: .45; cursor: not-allowed; }
+body[data-tab="ml"] main > section:not(#ml-sum):not(#fixed) { display: none; }
+body[data-tab="ml"] #fx-res, body[data-tab="data"] #fx-ml, body:not([data-tab="ml"]) #ml-sum { display: none; }
+body[data-tab="ml"] #fixed, body[data-tab="data"] #fixed { grid-template-columns: 1fr; }
+body[data-tab="demo"] #fixed, body[data-tab="demo"] #insights, body[data-tab="demo"] #r-scope-wrap { display: none; }
+body[data-tab="data"] #r-scope button[data-v="demo"] { display: none; }
+.mlk { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; margin-top: 20px; }
+@media (max-width: 1100px) { .mlk { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+#ml-a { background: var(--deep); box-shadow: none; } #ml-b { background: var(--lime); box-shadow: none; }
+#ml-a .lab, #ml-a .val, #ml-a .note { color: #fff; } #ml-b .lab, #ml-b .val, #ml-b .note { color: #1b1b1b; }
 </style>
 </head>
 <body>
@@ -282,6 +297,9 @@ body { font-family: "Poppins", system-ui, -apple-system, "Segoe UI", sans-serif;
     </div>
     <div class="alert" id="alert" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.5"/></svg><span id="alert-txt"></span></div>
   </div>
+  <nav class="tabs" id="tabs" role="tablist" aria-label="Chọn trang">
+    <button type="button" role="tab" data-t="demo">Demo</button><button type="button" role="tab" data-t="data">Dữ liệu hiện tại</button><button type="button" role="tab" data-t="ml">Machine Learning</button>
+  </nav>
 </header>
 
 <main class="wrap">
@@ -348,6 +366,10 @@ body { font-family: "Poppins", system-ui, -apple-system, "Segoe UI", sans-serif;
       <div><h3 class="h3">CI trung bình theo ngày</h3><p class="desc">Trung bình CI hợp lệ của từng ngày.</p><div class="chart sm" id="c-days"></div></div>
       <div><h3 class="h3">CI trung bình theo mốc, ngày thường và cuối tuần</h3><p class="desc">Trung bình CI theo mốc, tách ngày thường và cuối tuần.</p><div class="chart sm" id="c-prof"></div></div>
     </div>
+  </section>
+  <section id="ml-sum" hidden>
+    <div class="mlk" id="ml-kpis"></div>
+    <div class="card" style="margin-top:20px"><h2>MAE trên phần Test theo phương pháp</h2><p class="desc">Sai số tuyệt đối trung bình của từng phương pháp ở hai độ trễ. Thấp hơn là tốt hơn.</p><div class="chart" id="c-ml"></div></div>
   </section>
   <section class="grid g-2" id="fixed" hidden>
     <div class="card" id="fx-res"><div class="hd2"><div><h2>Kết quả nghiên cứu Full24</h2><p class="desc">Số liệu chính thức của báo cáo, không đổi theo bộ lọc.</p></div><span class="fixchip">Cố định</span></div><div id="fx-res-body"></div></div>
@@ -1084,7 +1106,25 @@ function renderFixed() {
   const mlNote = el('p', 'fnote', `n: OOF ${fint(ns('OOF'))} · Validation ${fint(ns('Validation'))} · Test ${fint(ns('Test'))}. Dòng nhỏ là mức RF giảm MAE so với phương pháp đó.`);
   mlNote.title = 'RF giảm MAE = 100 × (MAE so sánh − MAE RF) / MAE so sánh';
   $('fx-ml-body').append(t2, mlNote);
+  renderMl();
   renderInsights();
+}
+function renderMl() {
+  const ML = RS.ml.rows, get = (st, sc, m) => ML.find(r => r.stage === st && r.scenario === sc && r.model === m), ns = st => (ML.find(r => r.stage === st) || {}).n;
+  const models = ['RF_selected', 'B3_hybrid', 'B2_hist_mean', 'B1_fallback'], v4 = r => r ? nfv(r.mae, 4) : '—';
+  const rf5 = get('Test', 't_minus_5', 'RF_selected'), rf10 = get('Test', 't_minus_10', 'RF_selected'), b1 = get('Test', 't_minus_5', 'B1_fallback');
+  const box = (id, lab, val, note) => { const d = el('div', 'kpi'); if (id) d.id = id; d.append(el('div', 'lab', lab), el('div', 'val num', val), el('div', 'note', note)); return d; };
+  $('ml-kpis').append(
+    box('ml-a', 'RF_selected · MAE Test (t − 5)', v4(rf5), rf5 ? `RMSE ${nfv(rf5.rmse, 4)}` : ''),
+    box('ml-b', 'RF giảm MAE so với B1_fallback', b1 && b1.rf_improvement_pct != null ? `−${nfv(b1.rf_improvement_pct, 1)}%` : '—', 'Phần Test, độ trễ t − 5'),
+    box(null, 'RF_selected · MAE Test (t − 10)', v4(rf10), rf10 ? `RMSE ${nfv(rf10.rmse, 4)}` : ''),
+    box(null, 'Số mẫu Test', fint(ns('Test')), `Validation ${fint(ns('Validation'))} · OOF ${fint(ns('OOF'))}`));
+  const tr = (sc, name, color) => { const r = models.map(m => get('Test', sc, m)); return { type: 'bar', name, x: models, y: r.map(x => x ? x.mae : null), marker: { color },
+    text: r.map(v4), textposition: 'outside', cliponaxis: false, textfont: { color: C.ink, size: 12.5 }, hovertemplate: `%{x} · ${name}<br>MAE %{y:.4f}<extra></extra>` }; };
+  Plotly.newPlot('c-ml', [tr('t_minus_5', 'độ trễ t − 5', C.ci), tr('t_minus_10', 'độ trễ t − 10', C.sp)],
+    LAYOUT({ showlegend: true, legend: { orientation: 'h', x: 0, y: 1.1 }, barmode: 'group', bargap: 0.3, bargroupgap: 0.08, barcornerradius: 4, margin: { l: 60, r: 12, t: 34, b: 40 },
+      xaxis: { fixedrange: true, linecolor: C.axis }, yaxis: { gridcolor: C.hair, rangemode: 'tozero', tickformat: '.3f', fixedrange: true, title: { text: 'MAE (CI)', font: { size: 13 } } } }), PCFG);
+  $('ml-sum').hidden = false;
 }
 function renderInsights() {
   const I = RS && RS.insights, sec = $('insights'); sec.hidden = !I; if (!I) return;
@@ -1100,7 +1140,33 @@ function renderInsights() {
   }
 }
 let prevSlotFrame = null;
+// ============================================================ 3 tab
+let TAB = null, LAST_DATA = 'research';
+const DATA_SC = ['research', 'operational', 'all'];
+const hasData = () => ['research', 'operational'].some(k => scopeIdx(k).length);
+function syncTab() {
+  if (TAB !== 'ml') TAB = S.mode !== 'replay' || S.rep.scope === 'demo' ? 'demo' : 'data';
+  if (DATA_SC.includes(S.rep.scope)) LAST_DATA = S.rep.scope;
+  document.body.dataset.tab = TAB;
+  for (const b of $('tabs').children) {
+    b.setAttribute('aria-selected', b.dataset.t === TAB);
+    b.disabled = b.dataset.t === 'ml' ? !RS : b.dataset.t === 'data' ? !hasData() : !(scopeIdx('demo').length || S.hasProvider);
+  }
+}
+function setTab(t) {
+  if (t === 'ml') { TAB = 'ml'; render(); }
+  else if (t === 'data') {
+    TAB = 'data'; if (S.mode !== 'replay') setMode('replay');
+    setScope(DATA_SC.includes(S.rep.scope) ? S.rep.scope : LAST_DATA === 'all' || scopeIdx(LAST_DATA).length ? LAST_DATA : ['research', 'operational'].find(k => scopeIdx(k).length));
+  } else {
+    TAB = 'demo';
+    if (scopeIdx('demo').length) { if (S.mode !== 'replay') setMode('replay'); setScope('demo'); } else if (S.hasProvider) setMode('monitor'); else render();
+  }
+  window.scrollTo(0, 0);
+  requestAnimationFrame(() => document.querySelectorAll('.js-plotly-plot').forEach(g => { if (g.offsetParent) Plotly.Plots.resize(g); }));
+}
 function render() {
+  syncTab();
   const f = curFrame(), frames = curFrames(), cat = catalogOf(f);
   const prev = f ? frames.get(SLOTS[SLOTS.indexOf(f.time_slot) - 1]) : null;
   renderStatus(); renderReplayCtl(); renderKpis(f, prev, cat); renderDirs(f, cat); renderCharts(f, frames, cat); renderExplore(); renderFixed(); renderLog(); renderProv(f);
@@ -1120,6 +1186,7 @@ function wire() {
   for (const b of $('r-speed').children) b.onclick = () => repSpeed(Number(b.dataset.v));
   $('r-session').onchange = e => { const si = Number(e.target.value); repPause(); S.rep.si = si; repSet(0); };
   for (const b of $('r-scope').children) b.onclick = () => setScope(b.dataset.v);
+  for (const b of $('tabs').children) b.onclick = () => setTab(b.dataset.t);
   $('f-res').onchange = e => { S.rep.flt.research = e.target.checked; if (!S.rep.flt.research && !S.rep.flt.operational) S.rep.flt.operational = true; setScope('all'); };
   $('f-op').onchange = e => { S.rep.flt.operational = e.target.checked; if (!S.rep.flt.research && !S.rep.flt.operational) S.rep.flt.research = true; setScope('all'); };
   $('r-file-btn').onclick = () => $('r-file').click();
@@ -1152,6 +1219,7 @@ function boot() {
   const qsc = Q.get('scope'); S.rep.scope = SCOPE_VI[qsc] && (qsc === 'all' || scopeIdx(qsc).length) ? qsc : ['research', 'operational', 'demo'].find(k => scopeIdx(k).length) || 'demo';
   const ix0 = scopeIdx(), qd = Q.get('date'), hit = ix0.find(i => S.rep.sessions[i].session_date === qd);
   S.rep.si = hit != null ? hit : ix0.length ? ix0[0] : 0;
+  if (Q.get('tab') === 'ml') TAB = 'ml';
   wire();
   if (location.hash === '#selftest') { runSelfTest(); return; }
   const qs = Number(Q.get('slot')); if (Number.isInteger(qs) && qs >= 0 && qs <= 36) S.rep.idx = qs;
