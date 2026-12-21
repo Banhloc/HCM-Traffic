@@ -737,11 +737,13 @@ function setKpi(id, val, unit, note, extra) {
   if (before !== undefined && before !== sig) { k.classList.remove('flash'); void k.offsetWidth; k.classList.add('flash'); }
   k.dataset.sig = sig;
 }
-const labelOf = r => `${r.road_name} · ${r.direction_label}`;
+// Tên hiển thị đồng bộ với báo cáo: bỏ tiền tố "Đường " (dữ liệu nguồn giữ nguyên)
+const tenDuong = s => typeof s === 'string' ? s.replace(/^Đường\s+/, '') : s;
+const labelOf = r => `${tenDuong(r.road_name)} · ${r.direction_label}`;
 // nhãn hiển thị lấy từ danh mục (đường · A → B); hai hướng trùng nhãn thì thêm mã ngắn của ID
 function catLabels(cat) {
-  if (RS && cat === CFG.catalogs.main12) { const m = new Map(RS.routes.map(r => [r.id, r.label])); if (cat.every(c => m.has(c.id))) return cat.map(c => m.get(c.id)); }
-  const l = cat.map(c => `${c.road_name} · ${c.direction_label}`);
+  if (RS && cat === CFG.catalogs.main12) { const m = new Map(RS.routes.map(r => [r.id, tenDuong(r.label)])); if (cat.every(c => m.has(c.id))) return cat.map(c => m.get(c.id)); }
+  const l = cat.map(c => `${tenDuong(c.road_name)} · ${c.direction_label}`);
   return l.map((x, i) => l.indexOf(x) !== l.lastIndexOf(x) ? `${x} · #${cat[i].id.slice(2, 6)}` : x);
 }
 function renderKpis(f, prev, cat) {
@@ -767,7 +769,7 @@ function buildDirs(cat) {
   box.textContent = '';
   for (const c of cat) {
     const d = el('div', 'dir'); d.dataset.id = c.id;
-    const hd = el('div', 'hd'); hd.append(el('span', 'rn', c.road_name), el('span', 'dl', c.direction_label));
+    const hd = el('div', 'hd'); hd.append(el('span', 'rn', tenDuong(c.road_name)), el('span', 'dl', c.direction_label));
     const ci = el('div', 'ci'); const b = el('b', 'num', '—'); const bar = el('div', 'bar'); bar.appendChild(el('i')); ci.append(b, bar);
     const row = el('div', 'row'); const sp = el('span'); sp.innerHTML = ICON.speed; sp.appendChild(el('span', 'num', '—'));
     const wx = el('span'); wx.innerHTML = ICON.none; wx.appendChild(el('span', null, '—')); row.append(sp, wx);
@@ -781,8 +783,8 @@ function renderDirs(f, cat) {
   for (const d of $('dirs').children) {
     const r = by.get(d.dataset.id), q = r ? r.quality_flags : {};
     const ci = r && q.valid_ci ? r.congestion_index : null, sp = r && q.valid_speed ? r.speed_kmh : null;
-    if (r) d.querySelector('.rn').textContent = r.road_name; // hướng giữ nhãn danh mục; nhãn gốc của nguồn (có thể là tọa độ) để ở tooltip
-    d.title = r && r.direction_label !== d.querySelector('.dl').textContent ? `${r.road_name} · ${r.direction_label}` : '';
+    if (r) d.querySelector('.rn').textContent = tenDuong(r.road_name); // hướng giữ nhãn danh mục; nhãn gốc của nguồn (có thể là tọa độ) để ở tooltip
+    d.title = r && r.direction_label !== d.querySelector('.dl').textContent ? `${tenDuong(r.road_name)} · ${r.direction_label}` : '';
     d.querySelector('.ci b').textContent = nfv(ci, 2);
     const bar = d.querySelector('.ci .bar'); bar.classList.toggle('miss', ci == null);
     const i = bar.querySelector('i'); i.style.width = ci == null ? '0' : `${Math.max(2, ci * 100)}%`; i.style.background = rampColor(ci);
@@ -1295,7 +1297,7 @@ async function runSelfTest() {
   ok('frame REPLAY qua provider ở chế độ theo dõi: REPLAY, không LIVE', displayState(r1.frames[5]) === 'REPLAY' && displayState(Object.assign(clone(r1.frames[5]), { source_status: 'NO_DATA' })) === 'NODATA', displayState(r1.frames[5]));
   S.mode = 'replay'; render();
   const labs = catLabels(cat12);
-  ok('nhãn hướng lấy từ routes.json của gói, không tọa độ', labs.join() === RS.routes.map(r => r.label).join() && !$('dirs').textContent.includes('->') && !$('kpis').textContent.includes('->'), labs.slice(0, 2).join(' | '));
+  ok('nhãn hướng lấy từ routes.json của gói, không tọa độ', labs.join() === RS.routes.map(r => tenDuong(r.label)).join() && !labs.some(l => /^Đường /.test(l)) && !$('dirs').textContent.includes('->') && !$('kpis').textContent.includes('->'), labs.slice(0, 2).join(' | '));
   const h1 = refFor(curFrame(), id0), x0 = r1.frames[0].rows[0].congestion_index;
   ok('Research: tham chiếu LOO, không gồm ngày đang xem', h1 && h1.kind === 'research' && h1.n === 1 && h1.mean === 0.2 && h1.label.includes('không gồm ngày này'), h1 && JSON.stringify(h1));
   const c0 = document.querySelector(`.dir[data-id="${id0}"] .hist`).textContent, c1 = document.querySelector(`.dir[data-id="${id1}"] .hist`).textContent;
