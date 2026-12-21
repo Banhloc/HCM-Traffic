@@ -133,7 +133,7 @@ def doc_phat_hien(files: dict[str, bytes], kpis: dict) -> dict:
             ["Mưa − khô, CI",
              f"gộp {vn(_f(rp, 'point'), 5)} {_kh(_f(rp, 'low'), _f(rp, 'high'), 5)} → cân bằng ô hướng × giờ "
              f"{vn(_f(rcl, 'point'), 5)} {_kh(_f(rcl, 'low'), _f(rcl, 'high'), 5)} (khoảng chứa 0)",
-             "Mưa dồn vào đầu phiên và cuối tuần nên kết quả đổi theo cách gộp.", "5B/effects"],
+             "Mưa dồn vào đầu phiên và cuối tuần, nên không suy ra mưa làm giảm ùn tắc.", "5B/effects"],
             ["Mưa − khô, tốc độ",
              f"gộp {vn(_f(e('Speed', 'rain_pool'), 'point'), 3, True)} → cân bằng ô {vn(_f(e('Speed', 'rain_cell'), 'point'), 3, True)} km/h",
              "Kết quả phụ thuộc cách tổng hợp.", "5B/effects"],
@@ -141,7 +141,7 @@ def doc_phat_hien(files: dict[str, bytes], kpis: dict) -> dict:
         {"ten": "4 · Tương quan và phụ thuộc (thăm dò)", "dong": [
             ["CI và tốc độ cùng khóa",
              f"Pearson {vn(_f(cs, 'pearson'), 3)}, Spearman {vn(_f(cs, 'spearman'), 3)} (n {vn(int(cs['n']), 0)})",
-             "Hai chỉ số cùng tính từ dữ liệu TomTom.", "5B/correlations"],
+             "Hai chỉ số cùng tính từ một nguồn giao thông.", "5B/correlations"],
             ["Lượng mưa và CI",
              f"Pearson {vn(_f(rc, 'pearson'), 3)}, Spearman {vn(_f(rc, 'spearman'), 3)} (n {vn(int(rc['n']), 0)})",
              "Gần như không có liên hệ.", "5B/correlations"],
