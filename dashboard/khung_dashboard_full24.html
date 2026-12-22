@@ -61,10 +61,64 @@ details.tbl summary { cursor: pointer; color: var(--text-secondary); font-size: 
 footer { color: var(--text-secondary); font-size: 12.5px; padding: 0 24px 24px; max-width: 1440px; }
 .pass { color: #0a7a1c; font-weight: 600; } .fail { color: #c0392b; font-weight: 600; }
 code { font-size: 12.5px; }
+
+/* ---------- chế độ sáng (mint) ---------- */
+.viz-root { --surface-0: #eef6ef; --surface-1: #ffffff; --border: #dde8e1; --grid: #e2eae5; --text-primary: #1b1b1b; --text-secondary: #5b6660;
+  --fix-bg: #f6faf7; --fix-border: #dde8e1; --warn-bg: #f7fbe6; --warn-border: #c9e07a; --lime: #dff19b; --accent: #0b5c55; --bar: #1f1f1f; }
+body { font-family: "Poppins", "Segoe UI", Arial, sans-serif; }
+header { position: relative; margin: 22px 24px 0; border: 0; border-radius: 10px; background: var(--bar); color: #fff; padding: 22px 150px 20px 28px; max-width: 1392px; }
+header h1 { font-size: 26px; font-weight: 700; letter-spacing: -.2px; margin-bottom: 8px; }
+header .badges { color: #c9cfcc; }
+header .badge { background: var(--lime); border-color: var(--lime); color: #1b1b1b; border-radius: 6px; }
+header code { color: #fff; }
+.themebtn { position: absolute; right: 24px; top: 22px; display: inline-flex; gap: 7px; align-items: center; font: inherit; font-size: 13.5px; font-weight: 600;
+  color: #fff; background: transparent; border: 1px solid rgba(255,255,255,.3); border-radius: 6px; padding: 7px 13px; cursor: pointer; }
+.themebtn:hover { background: rgba(255,255,255,.08); }
+.themebtn svg { width: 15px; height: 15px; }
+.filters { margin: 16px 24px 0; border: 1px solid var(--border); border-radius: 8px; max-width: 1392px; }
+.seg button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+.kpis { gap: 20px; margin-bottom: 12px; }
+.kpi { border-radius: 8px; padding: 16px 18px; }
+.kpi .lbl { color: var(--text-primary); font-weight: 600; }
+.kpi .val { font-size: 28px; font-weight: 700; }
+#k-ci { background: var(--accent); border-color: var(--accent); } #k-all { background: var(--lime); border-color: var(--lime); }
+#k-ci .lbl, #k-ci .val, #k-ci .sub { color: #fff; } #k-all .lbl, #k-all .val, #k-all .sub { color: #1b1b1b; }
+.tabs { border-bottom: 0; gap: 10px; margin-bottom: 18px; }
+.tabs button { border: 1px solid var(--border); background: var(--surface-1); border-radius: 8px; padding: 9px 18px; color: var(--text-primary); font-weight: 600; }
+.tabs button[aria-selected="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+.card { border-radius: 8px; padding: 18px 20px; margin-bottom: 20px; }
+.grid2 { gap: 20px; }
+.card h2 { font-size: 17px; font-weight: 700; }
+.chip.loc { color: #1b1b1b; border-color: var(--lime); background: var(--lime); }
+.chip.co { color: #fff; border-color: var(--accent); background: var(--accent); }
+tr.hl td { background: #f2f9d8; }
+.pass { color: #0b7a4b; }
+/* ---------- chế độ tối ---------- */
+html[data-theme="dark"] .viz-root { color-scheme: dark; --surface-0: #0b0b0b; --surface-1: #2f2f2f; --border: #3a3a3a; --grid: #474747; --text-primary: #ffffff; --text-secondary: #c4c4c4;
+  --fix-bg: #2f2f2f; --fix-border: #3a3a3a; --warn-bg: rgba(255,213,74,.12); --warn-border: #ffd54a; --lime: #ffd54a; --accent: #7b5cc8; --bar: transparent; }
+html[data-theme="dark"] header { padding-left: 0; margin-top: 10px; }
+html[data-theme="dark"] header h1 { font-size: 30px; font-weight: 750; }
+html[data-theme="dark"] header .badge { background: var(--accent); border-color: var(--accent); color: #fff; border-radius: 999px; padding: 2px 12px; }
+html[data-theme="dark"] .themebtn { border-color: #474747; border-radius: 999px; }
+html[data-theme="dark"] .filters { border-color: var(--surface-1); border-radius: 16px; }
+html[data-theme="dark"] .f select, html[data-theme="dark"] .f button, html[data-theme="dark"] .seg button { background: #3a3a3a; border-color: #474747; }
+html[data-theme="dark"] .seg button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); }
+html[data-theme="dark"] .kpi, html[data-theme="dark"] .card { border-color: var(--surface-1); border-radius: 16px; }
+html[data-theme="dark"] .kpi .val { font-size: 32px; }
+html[data-theme="dark"] #k-ci { background: #22d39a; border-color: #22d39a; } html[data-theme="dark"] #k-all { background: #ee9b6c; border-color: #ee9b6c; }
+html[data-theme="dark"] #k-ci .lbl, html[data-theme="dark"] #k-ci .val, html[data-theme="dark"] #k-ci .sub, html[data-theme="dark"] #k-all .lbl, html[data-theme="dark"] #k-all .val, html[data-theme="dark"] #k-all .sub { color: #111; }
+html[data-theme="dark"] #k-sp .val { color: #ee9b6c; } html[data-theme="dark"] #k-rain .val { color: #22d39a; } html[data-theme="dark"] #k-keys .val { color: #ffd54a; }
+html[data-theme="dark"] .tabs button { background: var(--surface-1); border-color: var(--surface-1); color: var(--text-secondary); border-radius: 999px; }
+html[data-theme="dark"] .tabs button[aria-selected="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+html[data-theme="dark"] .chip.loc { color: #111; }
+html[data-theme="dark"] .chip.co { border-radius: 999px; }
+html[data-theme="dark"] tr.hl td { background: rgba(255,213,74,.15); }
+html[data-theme="dark"] .pass { color: #7ff0c6; } html[data-theme="dark"] .fail { color: #ff9c9c; }
 </style>
 </head>
 <body class="viz-root">
 <header>
+  <button class="themebtn" id="theme-btn" type="button" aria-pressed="false" title="Chuyển giao diện sáng/tối"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><span>Tối</span></button>
   <h1>Ùn tắc giao thông giờ cao điểm chiều tại TP. Hồ Chí Minh · bản tĩnh Full24</h1>
   <div class="badges">
     <span class="badge">RESEARCH · FULL24</span>
@@ -139,7 +193,7 @@ code { font-size: 12.5px; }
     <div class="grid2">
       <div class="card">
         <h2>CI theo 37 mốc <span class="chip loc">Theo bộ lọc</span></h2>
-        <p class="desc">Trung bình đều theo ngày: lấy trung bình các hướng đang chọn trong từng ngày, rồi cho mỗi ngày cùng trọng số. Đường xám là Full24 cố định. Vùng tô là cửa sổ 15 phút có CI cao nhất 17:45–18:00; vạch đứng là đỉnh trung bình 17:55.</p>
+        <p class="desc">Trung bình đều theo ngày: lấy trung bình các hướng đang chọn trong từng ngày, rồi cho mỗi ngày cùng trọng số. Đường đứt nét là Full24 cố định. Vùng tô là cửa sổ 15 phút có CI cao nhất 17:45–18:00; vạch đứng là đỉnh trung bình 17:55.</p>
         <div class="chart" id="c-prof-ci"></div>
       </div>
       <div class="card">
@@ -156,7 +210,7 @@ code { font-size: 12.5px; }
       </div>
       <div class="card">
         <h2 id="t-rank">Xếp hạng 12 hướng <span class="chip loc">Theo bộ lọc ngày</span></h2>
-        <p class="desc">Trung bình đều theo ngày trên các ngày đang chọn; luôn hiện đủ 12 hướng để so sánh, hướng đang chọn được tô cam.</p>
+        <p class="desc">Trung bình đều theo ngày trên các ngày đang chọn; luôn hiện đủ 12 hướng để so sánh, hướng đang chọn có màu khác.</p>
         <div class="chart tall" id="c-rank"></div>
       </div>
     </div>
@@ -193,7 +247,7 @@ code { font-size: 12.5px; }
     <div class="grid2">
       <div class="card">
         <h2 id="t-daily">CI theo ngày <span class="chip loc">Theo bộ lọc</span></h2>
-        <p class="desc">Trung bình mọi giá trị hợp lệ của các hướng đang chọn trong ngày; cột cam là cuối tuần. Ngày 23/11 không có phiên nên không có cột.</p>
+        <p class="desc">Trung bình mọi giá trị hợp lệ của các hướng đang chọn trong ngày; màu cột phân biệt ngày thường và cuối tuần. Ngày 23/11 không có phiên nên không có cột.</p>
         <div class="chart" id="c-daily"></div>
       </div>
       <div class="card fixed">
@@ -302,7 +356,13 @@ const MIN = D.slots.map((_, i) => i * 5);  // phút kể từ 16:00
 const RID = D.routes.map(r => r.id), RLAB = D.routes.map(r => r.label);
 const lab = id => RLAB[RID.indexOf(id)] || id;
 const short = l => l.replace(/^Đường /, '');
-const C1 = '#257de0', C2 = '#f47230', CREF = '#8c8c8c';
+const THEMES = {
+  light: { C1: '#2a9d7f', C2: '#9cc43a', CREF: '#8a948f', ink: '#1b1b1b', sub: '#5b6660', grid: '#e2eae5', zero: '#9aa5a0', ann: '#4a5a12', surf: '#ffffff',
+    heat: [[0, '#f2f9d8'], [0.5, '#74d39a'], [1, '#0b4f49']], miss: [[0, '#f7fbe6'], [1, '#6b7d1e']] },
+  dark: { C1: '#5b8def', C2: '#ffd54a', CREF: '#9a9a9a', ink: '#ffffff', sub: '#c4c4c4', grid: '#474747', zero: '#7a7a7a', ann: '#ffd54a', surf: '#2f2f2f',
+    heat: [[0, '#3a4256'], [0.5, '#5b8def'], [1, '#dbe7fd']], miss: [[0, '#3a3a3a'], [1, '#ee9b6c']] } };
+let K = THEMES.light, C1 = K.C1, C2 = K.C2, CREF = K.CREF, THEME = 'light';
+const revScale = cs => cs.map(([t, c]) => [1 - t, c]).reverse();
 
 // ---------- định dạng số kiểu Việt Nam ----------
 function nf(x, d = 0) {
@@ -365,16 +425,16 @@ function kpis() {
 }
 
 // ---------- Plotly ----------
-const BASE = () => ({ separators: ',.', font: { family: 'Segoe UI, Arial, sans-serif', size: 13, color: '#191919' },
+const BASE = () => ({ separators: ',.', font: { family: 'Segoe UI, Arial, sans-serif', size: 13, color: K.ink },
   paper_bgcolor: 'rgba(0,0,0,0)', plot_bgcolor: 'rgba(0,0,0,0)', margin: { l: 60, r: 16, t: 10, b: 48 },
-  hoverlabel: { font: { size: 13 } }, xaxis: { gridcolor: '#ececec', zeroline: false }, yaxis: { gridcolor: '#ececec', zeroline: false },
+  hoverlabel: { bgcolor: K.surf, bordercolor: K.grid, font: { size: 13, color: K.ink } }, xaxis: { gridcolor: K.grid, zeroline: false }, yaxis: { gridcolor: K.grid, zeroline: false },
   legend: { orientation: 'h', y: 1.12, x: 0 } });
 const CFG = { displaylogo: false, responsive: true, modeBarButtonsToRemove: ['lasso2d', 'select2d'] };
 const plot = (id, tr, lay) => Plotly.react(id, tr, Object.assign(BASE(), lay), CFG);
 const TICKS = { tickvals: MIN.filter(m => m % 15 === 0), ticktext: D.slots.filter((_, i) => (i * 5) % 15 === 0), title: { text: 'Mốc giờ (ICT)' } };
 const MARK = (y0lab) => ({ shapes: [
-  { type: 'rect', xref: 'x', yref: 'paper', x0: 105, x1: 120, y0: 0, y1: 1, fillcolor: '#f47230', opacity: 0.10, line: { width: 0 } },
-  { type: 'line', xref: 'x', yref: 'paper', x0: 115, x1: 115, y0: 0, y1: 1, line: { color: '#191919', width: 1, dash: 'dot' } }],
+  { type: 'rect', xref: 'x', yref: 'paper', x0: 105, x1: 120, y0: 0, y1: 1, fillcolor: C2, opacity: 0.14, line: { width: 0 } },
+  { type: 'line', xref: 'x', yref: 'paper', x0: 115, x1: 115, y0: 0, y1: 1, line: { color: K.ink, width: 1, dash: 'dot' } }],
   annotations: [{ xref: 'x', yref: 'paper', x: 115, y: 1, yanchor: 'bottom', text: y0lab, showarrow: false, font: { size: 12 } }] });
 
 // Khung theo bộ lọc
@@ -388,7 +448,7 @@ function profiles() {
       { x: MIN, y: ref, name: 'Full24 cố định', mode: 'lines', line: { color: CREF, width: 2, dash: 'dash' }, hovertemplate: `Full24 %{text}: %{y:${fmt}}${u}<extra></extra>`, text: D.slots },
       { x: MIN, y, name: 'Theo bộ lọc', mode: 'lines+markers', marker: { size: 5 }, line: { color: m === 'ci' ? C1 : C2, width: 2 }, connectgaps: false,
         hovertemplate: `Theo bộ lọc %{text}: %{y:${fmt}}${u}<extra></extra>`, text: D.slots }],
-      Object.assign({ xaxis: Object.assign({ gridcolor: '#ececec' }, TICKS), yaxis: { title: { text: M[m].axis }, gridcolor: '#ececec' } }, MARK(peak)));
+      Object.assign({ xaxis: Object.assign({ gridcolor: K.grid }, TICKS), yaxis: { title: { text: M[m].axis }, gridcolor: K.grid } }, MARK(peak)));
   }
 }
 function ranking() {
@@ -399,7 +459,7 @@ function ranking() {
   plot('c-rank', [{ type: 'bar', orientation: 'h', y: rows.map(x => short(RLAB[x.r])), x: rows.map(x => x.v),
     marker: { color: rows.map(x => S.route !== 'all' && rsel.includes(x.r) ? C2 : C1) },
     hovertemplate: `%{y}: %{x:${m === 'ci' ? '.5f' : '.3f'}}${M[m].unit}<extra></extra>` }],
-    { margin: { l: 210, r: 16, t: 10, b: 48 }, xaxis: { title: { text: M[m].axis }, rangemode: 'tozero', gridcolor: '#ececec' }, yaxis: { automargin: true } });
+    { margin: { l: 210, r: 16, t: 10, b: 48 }, xaxis: { title: { text: M[m].axis }, rangemode: 'tozero', gridcolor: K.grid }, yaxis: { automargin: true } });
 }
 function heat() {
   const ds = selDays(), m = S.metric, rs = selRoutes();
@@ -408,7 +468,7 @@ function heat() {
   if (m === 'sp') order.reverse();
   const z = order.map(r => ALL_S.map(s => eqDay(M[m].arr, ds, [s], [r])));
   plot('c-heat', [{ type: 'heatmap', x: D.slots, y: order.map(r => short(RLAB[r])), z, hoverongaps: false,
-    colorscale: m === 'ci' ? [[0, '#eef4fc'], [1, '#0b3f80']] : [[0, '#0b3f80'], [1, '#eef4fc']],
+    colorscale: m === 'ci' ? K.heat : revScale(K.heat),
     colorbar: { title: { text: M[m].axis, side: 'right' }, thickness: 12 },
     hovertemplate: `%{y} · %{x}: %{z:${m === 'ci' ? '.4f' : '.2f'}}${M[m].unit}<extra></extra>` }],
     { margin: { l: 210, r: 10, t: 10, b: 56 }, xaxis: { tickvals: D.slots.filter((_, i) => i % 6 === 0), tickangle: 0, title: { text: 'Mốc giờ (ICT)' } }, yaxis: { automargin: true } });
@@ -418,7 +478,7 @@ function missing() {
   document.getElementById('t-miss').firstChild.textContent = `Tỷ lệ thiếu ${m === 'ci' ? 'CI' : 'tốc độ'} theo hướng và ngày `;
   const z = rs.map(r => ds.map(d => { let n = 0; for (const s of ALL_S) if (arr[at(d, s, r)] === null) n++; return 100 * n / NS; }));
   plot('c-miss', [{ type: 'heatmap', x: ds.map(d => dmy(D.dates[d])), y: rs.map(r => short(RLAB[r])), z, zmin: 0, zmax: 100,
-    colorscale: [[0, '#fdf3ea'], [1, '#9a3a00']], colorbar: { title: { text: '% mốc thiếu', side: 'right' }, thickness: 12 },
+    colorscale: K.miss, colorbar: { title: { text: '% mốc thiếu', side: 'right' }, thickness: 12 },
     hovertemplate: '%{y} · %{x}: thiếu %{z:.1f}% trong 37 mốc<extra></extra>' }],
     { margin: { l: 210, r: 10, t: 10, b: 60 }, xaxis: { type: 'category', title: { text: 'Ngày' }, tickangle: -45 }, yaxis: { automargin: true } });
 }
@@ -431,7 +491,7 @@ function daily() {
       marker: { color: we ? C2 : C1 }, hovertemplate: `%{x|%d/%m}: %{y:${m === 'ci' ? '.5f' : '.3f'}}${M[m].unit}<extra>%{fullData.name}</extra>` };
   });
   plot('c-daily', tr, { barmode: 'overlay', bargap: 0.25, xaxis: { type: 'date', tickformat: '%d/%m', title: { text: 'Ngày (2026)' } },
-    yaxis: { title: { text: M[m].axis }, rangemode: 'tozero', gridcolor: '#ececec' } });
+    yaxis: { title: { text: M[m].axis }, rangemode: 'tozero', gridcolor: K.grid } });
 }
 
 // ---------- khung cố định (vẽ một lần) ----------
@@ -482,7 +542,7 @@ function fixedOverview() {
   plot('c-ret', [
     { type: 'bar', name: 'CI', x: ['Mọi giá trị hợp lệ', 'Đủ 37 mốc theo biến', 'Đủ cả ba chỉ tiêu'], y: [A.n, B.n, C.n], marker: { color: C1 }, hovertemplate: 'CI · %{x}: %{y:,} khóa<extra></extra>' },
     { type: 'bar', name: 'Tốc độ', x: ['Mọi giá trị hợp lệ', 'Đủ 37 mốc theo biến', 'Đủ cả ba chỉ tiêu'], y: [sA.n, sB.n, sC.n], marker: { color: C2 }, hovertemplate: 'Tốc độ · %{x}: %{y:,} khóa<extra></extra>' }],
-    { barmode: 'group', bargap: 0.3, yaxis: { title: { text: 'Số khóa giữ lại' }, tickformat: ',d', gridcolor: '#ececec' } });
+    { barmode: 'group', bargap: 0.3, yaxis: { title: { text: 'Số khóa giữ lại' }, tickformat: ',d', gridcolor: K.grid } });
   const two = s => ['P_d430b5182ed20151__A_TO_B', 'P_c11579b9024f9a15__A_TO_B'].reduce((t, id) => t + FX.composition_kept.find(r => r.metric === 'CI' && r.sample === s && r.group === id).share, 0);
   tbl('t-bias', ['Chỉ tiêu', 'Mẫu chính', 'Đủ cả ba chỉ tiêu'], [
     ['CI trung bình gộp', nf(A.pooled, 5), nf(C.pooled, 5)],
@@ -496,7 +556,7 @@ function fixedOverview() {
   plot('c-kept', ['A', 'C'].map((s, i) => ({ type: 'bar', orientation: 'h', name: s === 'A' ? 'Mẫu chính' : 'Chỉ phiên đủ cả ba',
     y: ord.map(id => short(lab(id))), x: ord.map(id => { const r = FX.composition_kept.find(x => x.metric === 'CI' && x.sample === s && x.group === id); return r ? 100 * r.share : null; }),
     marker: { color: i ? C2 : C1 }, hovertemplate: `%{y}: %{x:.2f}%<extra>${s === 'A' ? 'Mẫu chính' : 'Phiên đủ'}</extra>` })),
-    { barmode: 'group', bargap: 0.25, margin: { l: 210, r: 16, t: 10, b: 48 }, xaxis: { title: { text: 'Tỷ phần khóa CI (%)' }, gridcolor: '#ececec' }, yaxis: { automargin: true } });
+    { barmode: 'group', bargap: 0.25, margin: { l: 210, r: 16, t: 10, b: 48 }, xaxis: { title: { text: 'Tỷ phần khóa CI (%)' }, gridcolor: K.grid }, yaxis: { automargin: true } });
 }
 function fixedTime() {
   const pd = FX.peak_days.filter(r => r.metric === 'CI'), cnt = {};
@@ -504,7 +564,7 @@ function fixedTime() {
   const ks = D.slots.filter(s => cnt[s]);
   document.getElementById('d-peak').textContent = `Mốc có CI cao nhất của từng ngày trong 24 ngày. Đường trung bình đạt đỉnh lúc 17:55 nhưng chỉ ${cnt['17:55'] || 0}/24 ngày có đỉnh đúng mốc này; 43,85% lượt bootstrap chọn 17:55. Vì vậy 17:55 là đỉnh của đường trung bình, không phải giờ cao điểm cố định của mọi ngày.`;
   plot('c-peakdays', [{ type: 'bar', x: ks, y: ks.map(s => cnt[s]), marker: { color: ks.map(s => s === '17:55' ? C2 : C1) }, hovertemplate: '%{x}: %{y} ngày<extra></extra>' }],
-    { xaxis: { type: 'category', title: { text: 'Mốc đỉnh CI của ngày (ICT)' } }, yaxis: { title: { text: 'Số ngày' }, dtick: 1, gridcolor: '#ececec' } });
+    { xaxis: { type: 'category', title: { text: 'Mốc đỉnh CI của ngày (ICT)' } }, yaxis: { title: { text: 'Số ngày' }, dtick: 1, gridcolor: K.grid } });
   const lr = {}; for (const r of FX.rank_loo) { const a = lr[r.route] || (lr[r.route] = [99, 0]); a[0] = Math.min(a[0], r.rank); a[1] = Math.max(a[1], r.rank); }
   const rk = FX.ranking.filter(r => r.metric === 'CI').sort((a, b) => a.rank - b.rank);
   tbl('t-ranking', ['Hạng', 'Hướng', 'CI TB đều ngày', 'SD giữa ngày', 'Ngày đứng đầu', 'Ngày thuộc top 3', 'Hạng khi bỏ 1 ngày', 'Bootstrap thuộc top 3'],
@@ -514,9 +574,9 @@ function fixedTime() {
   document.getElementById('d-pair').textContent = `Ghép cùng ngày và mốc (${nf(pdy.reduce((s, r) => s + r.count, 0))}/888 cặp có CI ở cả hai chiều). Trung bình đều 24 ngày: ${sg(pr.point, 5)} CI ${iv(pr.low, pr.high, 5)}; tốc độ ${sg(ps.point, 3)} km/h ${iv(ps.low, ps.high, 3)}. Cột là hiệu trung bình từng ngày, vạch ngang là trung bình 24 ngày.`;
   plot('c-pair', [{ type: 'bar', x: pdy.map(r => r.local_date), y: pdy.map(r => r.mean), customdata: pdy.map(r => r.count), marker: { color: C1 },
     hovertemplate: '%{x|%d/%m}: %{y:+.4f} CI (%{customdata} cặp)<extra></extra>' }],
-    { xaxis: { type: 'date', tickformat: '%d/%m', title: { text: 'Ngày (2026)' } }, yaxis: { title: { text: 'Hiệu CI (1166 − 9f53)' }, gridcolor: '#ececec', zeroline: true, zerolinecolor: '#999' },
+    { xaxis: { type: 'date', tickformat: '%d/%m', title: { text: 'Ngày (2026)' } }, yaxis: { title: { text: 'Hiệu CI (1166 − 9f53)' }, gridcolor: K.grid, zeroline: true, zerolinecolor: K.zero },
       shapes: [{ type: 'line', xref: 'paper', x0: 0, x1: 1, y0: pr.point, y1: pr.point, line: { color: C2, width: 2, dash: 'dash' } }],
-      annotations: [{ xref: 'paper', yref: 'paper', x: 0, y: 1, xanchor: 'left', yanchor: 'bottom', text: `- - - trung bình 24 ngày ${sg(pr.point, 5)} CI`, showarrow: false, font: { color: '#8a4b00' } }], margin: { l: 60, r: 16, t: 28, b: 48 } });
+      annotations: [{ xref: 'paper', yref: 'paper', x: 0, y: 1, xanchor: 'left', yanchor: 'bottom', text: `- - - trung bình 24 ngày ${sg(pr.point, 5)} CI`, showarrow: false, font: { color: K.ann } }], margin: { l: 60, r: 16, t: 28, b: 48 } });
 }
 function fixedWeek() {
   const row = (m, u, d) => { const e = EF(m, 'week'), p = EF(m, 'week_pct'), w = FX.week.find(r => r.metric === m);
@@ -535,7 +595,7 @@ function fixedWeek() {
   document.getElementById('d-wg').textContent = `${wg.filter(r => r.diff < 0).length}/12 hướng có CI cuối tuần thấp hơn (trung bình đều ngày theo từng hướng, 16 so với 8 ngày). Chênh lệch không đồng đều giữa các hướng; không có khoảng riêng cho từng hướng.`;
   plot('c-wg', [{ type: 'bar', orientation: 'h', y: wg.map(r => short(lab(r.group))), x: wg.map(r => r.diff), marker: { color: C1 },
     hovertemplate: '%{y}: %{x:+.5f} CI<extra></extra>' }],
-    { margin: { l: 210, r: 16, t: 10, b: 48 }, xaxis: { title: { text: 'Hiệu CI cuối tuần − ngày thường' }, zeroline: true, zerolinecolor: '#999', gridcolor: '#ececec' }, yaxis: { automargin: true } });
+    { margin: { l: 210, r: 16, t: 10, b: 48 }, xaxis: { title: { text: 'Hiệu CI cuối tuần − ngày thường' }, zeroline: true, zerolinecolor: K.zero, gridcolor: K.grid }, yaxis: { automargin: true } });
   const cmp = FX.comparison.find(r => r.metric === 'CI');
   const sup = FX.support.find(r => r.metric === 'CI');
   document.getElementById('d-rain').textContent = `Mưa là lượng mưa > 0 mm. ${nf(cmp.common_n)} khóa có cả CI và thời tiết (${nf(cmp.common_wet)} mưa, ${nf(cmp.common_dry)} khô). Cân bằng ô dùng các ô hướng × mốc có cả mưa và khô (${nf(sup.eligible)} ô trên toàn mẫu, ${nf(sup.minimum)}–${nf(sup.maximum)} ô theo lượt bootstrap). Chấm là ước lượng, vạch là khoảng bootstrap 95%.`;
@@ -543,16 +603,16 @@ function fixedWeek() {
   for (const [m, id, d, u] of [['CI', 'c-rain-ci', 5, ''], ['Speed', 'c-rain-sp', 3, ' km/h']]) {
     const es = AG.map(([k]) => EF(m, k));
     plot(id, [{ type: 'scatter', mode: 'markers', y: AG.map(a => a[1]), x: es.map(e => e.point), marker: { size: 10, color: es.map(e => e.contains_zero === 'True' ? CREF : C1) },
-      error_x: { type: 'data', symmetric: false, array: es.map(e => e.high - e.point), arrayminus: es.map(e => e.point - e.low), color: '#555', thickness: 1.5, width: 4 },
+      error_x: { type: 'data', symmetric: false, array: es.map(e => e.high - e.point), arrayminus: es.map(e => e.point - e.low), color: K.sub, thickness: 1.5, width: 4 },
       customdata: es.map(e => [nf(e.low, d), nf(e.high, d), nf(e.point, d)]), hovertemplate: `%{y}: %{customdata[2]}${u} [%{customdata[0]}; %{customdata[1]}]<extra></extra>` }],
-      { margin: { l: 230, r: 16, t: 10, b: 48 }, xaxis: { title: { text: m === 'CI' ? 'Hiệu CI mưa − khô' : 'Hiệu tốc độ mưa − khô (km/h)' }, zeroline: true, zerolinecolor: '#191919', gridcolor: '#ececec' }, yaxis: { automargin: true, autorange: 'reversed' } });
+      { margin: { l: 230, r: 16, t: 10, b: 48 }, xaxis: { title: { text: m === 'CI' ? 'Hiệu CI mưa − khô' : 'Hiệu tốc độ mưa − khô (km/h)' }, zeroline: true, zerolinecolor: K.ink, gridcolor: K.grid }, yaxis: { automargin: true, autorange: 'reversed' } });
   }
   const cs = FX.composition.filter(r => r.metric === 'CI' && r.level === 'time_slot');
   const share = D.slots.map(s => { const w = cs.find(r => r.group === s && r.wet === 'True'), k = cs.find(r => r.group === s && r.wet === 'False'); const a = w ? w.n : 0, b = k ? k.n : 0; return a + b ? 100 * a / (a + b) : null; });
   const dt = g => { const w = FX.composition.find(r => r.metric === 'CI' && r.level === 'day_type' && r.group === g && r.wet === 'True').n, k = FX.composition.find(r => r.metric === 'CI' && r.level === 'day_type' && r.group === g && r.wet === 'False').n; return 100 * w / (w + k); };
   document.getElementById('d-comp').textContent = `Tỷ lệ khóa có CI hợp lệ đang mưa: ${nf(share[0], 2)}% lúc 16:00 nhưng ${nf(share[NS - 1], 2)}% lúc 19:00; ${nf(dt('weekday'), 2)}% ở ngày thường so với ${nf(dt('weekend'), 2)}% ở cuối tuần. Thành phần mẫu mưa và khô khác nhau theo giờ và loại ngày nên so sánh gộp bị nhiễu.`;
   plot('c-comp', [{ type: 'bar', x: D.slots, y: share, marker: { color: C1 }, hovertemplate: '%{x}: %{y:.2f}% khóa có mưa<extra></extra>' }],
-    { xaxis: { type: 'category', tickvals: D.slots.filter((_, i) => i % 3 === 0), title: { text: 'Mốc giờ (ICT)' } }, yaxis: { title: { text: '% khóa có mưa' }, range: [0, 100], gridcolor: '#ececec' } });
+    { xaxis: { type: 'category', tickvals: D.slots.filter((_, i) => i % 3 === 0), title: { text: 'Mốc giờ (ICT)' } }, yaxis: { title: { text: '% khóa có mưa' }, range: [0, 100], gridcolor: K.grid } });
 }
 function fixedAssoc() {
   const NM = { CI: 'CI', Speed: 'Tốc độ (km/h)', Rain: 'Lượng mưa (mm)', minutes: 'Phút từ 16:00' };
@@ -562,14 +622,14 @@ function fixedAssoc() {
   plot('c-lag', [
     { x: FX.lags.map(r => r.lag_minutes), y: FX.lags.map(r => r.pearson), name: 'Gộp (thô)', mode: 'lines+markers', line: { color: C1, width: 2 }, marker: { size: 8 }, hovertemplate: '%{x} phút: r = %{y:.3f}<extra>Gộp</extra>' },
     { x: FX.lag_adjusted.map(r => r.lag_minutes), y: FX.lag_adjusted.map(r => r.centered), name: 'Sau điều chỉnh mức nền', mode: 'lines+markers', line: { color: C2, width: 2 }, marker: { size: 8 }, hovertemplate: '%{x} phút: r = %{y:.3f}<extra>Sau điều chỉnh</extra>' }],
-    { xaxis: { title: { text: 'Độ trễ (phút)' }, dtick: 5, gridcolor: '#ececec' }, yaxis: { title: { text: 'Pearson r' }, range: [0, 1], gridcolor: '#ececec' } });
+    { xaxis: { title: { text: 'Độ trễ (phút)' }, dtick: 5, gridcolor: K.grid }, yaxis: { title: { text: 'Pearson r' }, range: [0, 1], gridcolor: K.grid } });
   const inf = FX.infra.find(r => r.first === 'signals_km' && r.second === 'CI_daily');
   document.getElementById('d-infra').textContent = `Mỗi điểm là một hướng: mật độ đèn tín hiệu (vị trí/km) và CI trung bình đều 24 ngày. Pearson ${nf(inf.pearson, 3)}, Spearman ${nf(inf.spearman, 3)}, n = 12 hướng trên 8 đường. Không phải bằng chứng rằng thay đổi số đèn sẽ thay đổi CI.`;
   const pts = D.routes.map(r => ({ r, y: (FX.routes.find(x => x.label === r.label) || {}).CI_daily }));
   plot('c-infra', [{ type: 'scatter', mode: 'markers+text', x: pts.map(p => p.r.signals_km), y: pts.map(p => p.y), text: pts.map(p => p.r.label.match(/· (\w{4})/)[1]),
-    textposition: 'top center', textfont: { size: 11, color: '#555' }, marker: { size: 10, color: C1, line: { color: '#fff', width: 2 } },
+    textposition: 'top center', textfont: { size: 11, color: K.sub }, marker: { size: 10, color: C1, line: { color: K.surf, width: 2 } },
     customdata: pts.map(p => p.r.label), hovertemplate: '%{customdata}<br>%{x:.2f} đèn/km · CI %{y:.5f}<extra></extra>' }],
-    { xaxis: { title: { text: 'Mật độ đèn tín hiệu (vị trí/km)' }, gridcolor: '#ececec' }, yaxis: { title: { text: 'CI trung bình đều ngày (0–1)' }, gridcolor: '#ececec' } });
+    { xaxis: { title: { text: 'Mật độ đèn tín hiệu (vị trí/km)' }, gridcolor: K.grid }, yaxis: { title: { text: 'CI trung bình đều ngày (0–1)' }, gridcolor: K.grid } });
   const VN = { junction_count: 'Số nút giao', signal_count: 'Số đèn tín hiệu', segment_length_m: 'Chiều dài (m)', lanes_mean: 'Số làn trung bình', signals_km: 'Đèn tín hiệu/km', junctions_km: 'Nút giao/km' };
   tbl('t-infra', ['Biến hạ tầng', 'Với CI: Pearson', 'Spearman', 'Với tốc độ: Pearson', 'Spearman'], Object.keys(VN).map(v => {
     const c = FX.infra.find(r => r.first === v && r.second === 'CI_daily'), s = FX.infra.find(r => r.first === v && r.second === 'Speed_daily');
@@ -687,6 +747,16 @@ document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => {
 // Dấu vân tay các khung cố định (để kiểm thử chứng minh bộ lọc không đổi chúng).
 window.__fixed = () => { let h = 0; const s = [...document.querySelectorAll('.card.fixed')].map(c => c.textContent + JSON.stringify([...c.querySelectorAll('.js-plotly-plot')].map(p => (p.data || []).map(t => [t.x, t.y])))).join('|');
   for (let i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return h; };
+function setTheme(t, redraw = true) {
+  THEME = t === 'dark' ? 'dark' : 'light'; K = THEMES[THEME]; C1 = K.C1; C2 = K.C2; CREF = K.CREF;
+  document.documentElement.dataset.theme = THEME;
+  const b = document.getElementById('theme-btn'); b.setAttribute('aria-pressed', THEME === 'dark'); b.querySelector('span').textContent = THEME === 'dark' ? 'Sáng' : 'Tối';
+  b.querySelector('svg').innerHTML = THEME === 'dark' ? '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>' : '<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/>';
+  try { localStorage.setItem('hcm-theme', THEME); } catch (e) { /* file:// có thể chặn */ }
+  if (redraw) { for (const k of Object.keys(DONE)) delete DONE[k]; renderTab(); }
+}
+document.getElementById('theme-btn').onclick = () => setTheme(THEME === 'dark' ? 'light' : 'dark');
+{ let t = new URLSearchParams(location.search).get('theme'); if (!t) { try { t = localStorage.getItem('hcm-theme'); } catch (e) { t = null; } } setTheme(t, false); }
 initFilters(); fixedText(); fixedSrc(); kiem(); update();
 window.__ready = true;
 </script>
