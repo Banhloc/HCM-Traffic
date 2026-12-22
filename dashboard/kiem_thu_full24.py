@@ -21,7 +21,7 @@ sys.path.insert(0, str(HERE.parent / "dynamic"))
 import kiem_thu_tuong_tac as ktt  # noqa: E402
 from kiem_thu_dynamic import tim_chrome  # noqa: E402
 
-TABS = ("overview", "time", "week", "assoc", "kiem", "src")
+TABS = ("overview", "time", "week", "assoc", "src")
 CHO_PHEP = ("file:", "data:", "blob:", "about:", "chrome-error:")
 
 

@@ -148,7 +148,6 @@ html[data-theme="dark"] .pass { color: #7ff0c6; } html[data-theme="dark"] .fail 
     <button role="tab" data-t="time">Theo giờ và hướng</button>
     <button role="tab" data-t="week">Cuối tuần và mưa</button>
     <button role="tab" data-t="assoc">Tương quan và ML</button>
-    <button role="tab" data-t="kiem">Đối chiếu KPI</button>
     <button role="tab" data-t="src">Danh mục tuyến</button>
   </div>
 
@@ -307,16 +306,6 @@ html[data-theme="dark"] .pass { color: #7ff0c6; } html[data-theme="dark"] .fail 
       <p class="desc" id="d-ml"></p>
       <table id="t-ml"></table>
       <p class="desc" id="d-ml2" style="margin-top:8px"></p>
-    </div>
-  </section>
-
-  <!-- 5. Đối chiếu -->
-  <section class="panel" id="p-kiem">
-    <div class="card">
-      <h2>Đối chiếu KPI với bảng Full24 đã duyệt</h2>
-      <p class="desc">Trình duyệt tính lại từ 10.656 khóa nhúng trong trang và so với bảng 5A/5B/6B, sai số cho phép 1e−9.</p>
-      <p id="kiem-sum"></p>
-      <table id="t-kiem"></table>
     </div>
   </section>
 
@@ -636,6 +625,7 @@ function fixedAssoc() {
 }
 
 // ---------- đối chiếu KPI ----------
+// Đối chiếu KPI tính lại trong trang với bảng 5A/5B/6B (ẩn, cho kiểm thử).
 function kiem() {
   const out = [], TOL = 1e-9, VNM = { CI: 'CI', Speed: 'Tốc độ (km/h)', Rain: 'Mưa (mm)' };
   const push = (ten, ky, tinh, d = 0) => out.push({ ten, ky, tinh, d, pass: typeof ky === 'string' ? ky === tinh : (tinh !== null && Math.abs(ky - tinh) <= TOL) });
@@ -702,9 +692,7 @@ function kiem() {
   for (const id of ['P_d430b5182ed20151__A_TO_B', 'P_c11579b9024f9a15__A_TO_B'])
     push(`Tỷ phần ${id.slice(2, 6)} trong mẫu đủ cả ba`, FX.composition_kept.find(r => r.metric === 'CI' && r.sample === 'C' && r.group === id).share, c3.keys.filter(k => k % NR === RID.indexOf(id)).length / c3.keys.length, 4);
   const nPass = out.filter(r => r.pass).length;
-  document.getElementById('kiem-sum').innerHTML = `<b class="${nPass === out.length ? 'pass' : 'fail'}">${nPass}/${out.length} phép đối chiếu đạt</b> · nguồn kỳ vọng: integrity, description, profile, window15, routes, week (5A); effects, retention, ranking, daily, pair_days, comparison (5B); composition, composition_kept (6B).`;
-  const show = (v, d) => typeof v === 'number' ? nf(v, d) : v;
-  tbl('t-kiem', ['Kiểm tra', 'Bảng đã duyệt', 'Tính lại trong trang', 'Kết quả'], out.map(r => [r.ten, show(r.ky, r.d), show(r.tinh, r.d), `<span class="${r.pass ? 'pass' : 'fail'}">${r.pass ? 'Đạt' : 'Lệch'}</span>`]), [1, 2]);
+  // Không hiển thị: kết quả đối chiếu chỉ để bộ kiểm thử đọc (window.__kiem).
   window.__kiem = { pass: nPass, total: out.length, fail: out.filter(r => !r.pass).map(r => r.ten) };
 }
 
