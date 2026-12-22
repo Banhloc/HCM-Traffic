@@ -354,7 +354,7 @@ def kiem_nhap_tep(chrome: str, html: Path, ok, nhom: str, hop_le: Path, sai: lis
             continue
         try:
             b.mo(html.as_uri() + "?scope=research&date=2026-12-01&slot=21", SAN_SANG)
-            log = lambda: b.js("document.getElementById('log').innerText")  # noqa: E731
+            log = lambda: b.js("document.getElementById('log').textContent")  # noqa: E731
             for ten, tep in sai:
                 t0 = b.js(TRANG_THAI); n0 = log().count("Tệp phiên bị từ chối")
                 nhap_tep(b, tep); time.sleep(0.8)
@@ -390,7 +390,7 @@ def kiem_mat_ket_noi(chrome: str, mo_provider, ok, nhom: str, anh_dir: Path | No
             b.mo(f"http://127.0.0.1:{port}/?poll=0.5", "typeof S !== 'undefined' && S.mon.current && S.mon.current.time_slot === '16:10'", 30)
             g = lambda: b.js("""(() => ({ st: document.getElementById('state').className, conn: S.conn, err: S.errCount,
               slot: document.getElementById('m-slot').textContent, ver: S.mon.current && S.mon.current.data_version,
-              log: document.getElementById('log').innerText, kpis: document.getElementById('kpis').innerText }))()""")  # noqa: E731
+              log: document.getElementById('log').textContent, kpis: document.getElementById('kpis').innerText }))()""")  # noqa: E731
             a = g()
             ok(N, "đang theo dõi provider: nhận 16:00 → 16:10, không LIVE (SYNTHETIC)", a["slot"] == "16:10" and "st-LIVE" not in a["st"]
                and a["conn"] == "ok", a["st"])

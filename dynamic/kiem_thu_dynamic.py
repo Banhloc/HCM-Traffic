@@ -592,7 +592,7 @@ def kiem_nghien_cuu(goi: Path, sessions: Path | None, chrome: str | None, routes
         finally:
             shutil.rmtree(tmp, ignore_errors=True)
     # Panel "Phát hiện EDA đã duyệt" đã bỏ khỏi giao diện (toàn chữ, có biểu đồ tương ứng ở bản tĩnh); gói nội dung vẫn được kiểm ở kiem_phat_hien.
-    ins = ["Validation", "RMSE (CI)"] if noi_dung else []
+    ins = ["Kiểm định", "RMSE (CI)"] if noi_dung else []
     for q, can in [("scope=research&date=2026-11-26&slot=0", ["RESEARCH FULL24", "Kết quả nghiên cứu Full24", "Cố định", *ins]),
                    ("scope=research&date=2026-12-01&slot=21", ["không gồm ngày này", "Khám phá theo phạm vi · Research"]),
                    ("scope=all&slot=21", ["Mô tả mở rộng", "Tất cả hiện có (26)" if sessions else "Tất cả hiện có"]),

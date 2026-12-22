@@ -342,6 +342,14 @@ body[data-tab="ml"] #fx-res, body[data-tab="data"] #fx-ml, body:not([data-tab="m
 body[data-tab="ml"] #fixed, body[data-tab="data"] #fixed { grid-template-columns: 1fr; }
 body[data-tab="demo"] #fixed, body[data-tab="demo"] #r-scope-wrap { display: none; }
 body[data-tab="data"] #r-scope button[data-v="demo"] { display: none; }
+.meta.rep .lv { display: none; }
+.chart.md { height: 280px; }
+details.logd > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 8px; }
+details.logd > summary::-webkit-details-marker { display: none; }
+details.logd > summary::before { content: ''; width: 7px; height: 7px; border-right: 2px solid var(--ink2); border-bottom: 2px solid var(--ink2); transform: rotate(-45deg); transition: transform .15s; margin-right: 4px; }
+details.logd[open] > summary::before { transform: rotate(45deg); }
+details.logd > summary .logn { font-size: 13px; font-weight: 500; color: var(--ink2); }
+details.logd[open] > summary { margin-bottom: 6px; }
 .mlk { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; margin-top: 20px; }
 @media (max-width: 1100px) { .mlk { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 #ml-a { background: var(--deep); box-shadow: none; } #ml-b { background: var(--lime); box-shadow: none; }
@@ -362,12 +370,12 @@ body[data-tab="data"] #r-scope button[data-v="demo"] { display: none; }
     </div>
     <div class="statusrow">
       <span class="state st-CONNECTING" id="state" role="status" aria-live="polite"><span class="dot"></span><span id="state-txt">ĐANG KẾT NỐI</span></span>
-      <div class="meta">
+      <div class="meta" id="meta">
         <div><span class="k">Phiên</span><span class="v" id="m-date">—</span></div>
         <div><span class="k">Mốc</span><span class="v" id="m-slot">—</span></div>
-        <div><span class="k">Giờ đo (observed)</span><span class="v" id="m-obs">—</span></div>
-        <div><span class="k">Giờ phát (published)</span><span class="v" id="m-pub">—</span></div>
-        <div><span class="k">Tuổi dữ liệu</span><span class="v" id="m-age">—</span></div>
+        <div class="lv"><span class="k">Giờ đo (observed)</span><span class="v" id="m-obs">—</span></div>
+        <div class="lv"><span class="k">Giờ phát (published)</span><span class="v" id="m-pub">—</span></div>
+        <div class="lv"><span class="k">Tuổi dữ liệu</span><span class="v" id="m-age">—</span></div>
         <div><span class="k">Lần tải thành công</span><span class="v" id="m-last">—</span></div>
         <div><span class="k" id="m-next-k">Lần kiểm tra tới</span><span class="v" id="m-next">—</span></div>
       </div>
@@ -448,20 +456,25 @@ body[data-tab="data"] #r-scope button[data-v="demo"] { display: none; }
     <div class="hd2"><div><h2 id="ex-title">Khám phá theo phạm vi</h2><p class="desc" id="ex-desc"></p></div><span class="tagx" id="ex-tag" hidden>Mô tả mở rộng</span></div>
     <div class="exk" id="ex-kpis"></div>
     <div class="grid g-2" style="margin-top:4px">
-      <div><h3 class="h3">CI trung bình theo ngày</h3><p class="desc">Trung bình CI hợp lệ của từng ngày.</p><div class="chart sm" id="c-days"></div></div>
-      <div><h3 class="h3">CI trung bình theo mốc, ngày thường và cuối tuần</h3><p class="desc">Trung bình CI theo mốc, tách ngày thường và cuối tuần.</p><div class="chart sm" id="c-prof"></div></div>
+      <div><h3 class="h3">CI trung bình theo ngày</h3><p class="desc">Trung bình CI hợp lệ của từng ngày.</p><div class="chart md" id="c-days"></div></div>
+      <div><h3 class="h3">Xếp hạng 12 hướng tuyến theo CI</h3><p class="desc">Trung bình đều theo ngày trên phạm vi đang chọn.</p><div class="chart md" id="c-rank"></div></div>
+      <div><h3 class="h3">CI trung bình theo mốc, ngày thường và cuối tuần</h3><p class="desc">Trung bình CI theo mốc, tách ngày thường và cuối tuần.</p><div class="chart md" id="c-prof"></div></div>
+      <div><h3 class="h3">Tốc độ trung bình theo mốc, ngày thường và cuối tuần</h3><p class="desc">Trung bình tốc độ hợp lệ theo mốc (km/h), tách ngày thường và cuối tuần.</p><div class="chart md" id="c-profsp"></div></div>
     </div>
   </section>
   <section id="ml-sum" hidden>
     <div class="mlk" id="ml-kpis"></div>
-    <div class="card" style="margin-top:20px"><h2>MAE trên phần Test theo phương pháp</h2><p class="desc">MAE của từng phương pháp ở hai độ trễ t − 5 và t − 10. Thấp hơn là tốt hơn.</p><div class="chart" id="c-ml"></div></div>
+    <div class="grid g-2">
+      <div class="card"><h2>MAE trên tập kiểm tra theo phương pháp</h2><p class="desc">MAE của từng phương pháp ở hai độ trễ t − 5 và t − 10. Thấp hơn là tốt hơn.</p><div class="chart" id="c-ml"></div></div>
+      <div class="card"><h2>Mức Random Forest giảm MAE so với mô hình cơ sở</h2><p class="desc">Phần trăm MAE giảm so với từng mô hình cơ sở, trên tập kiểm định và kiểm tra ở hai độ trễ.</p><div class="chart" id="c-mlgain"></div></div>
+    </div>
   </section>
   <section class="grid g-2" id="fixed" hidden>
     <div class="card" id="fx-res"><div class="hd2"><div><h2>Kết quả nghiên cứu Full24</h2><p class="desc">Số liệu chính thức của báo cáo, không đổi theo bộ lọc.</p></div><span class="fixchip">Cố định</span></div><div id="fx-res-body"></div></div>
-    <div class="card" id="fx-ml"><div class="hd2"><div><h2>Kết quả mô hình dự báo CI</h2><p class="desc">MAE của từng phương pháp qua ba giai đoạn đánh giá và hai độ trễ, kèm RMSE trên phần Test.</p></div><span class="fixchip">Cố định</span></div><div id="fx-ml-body"></div></div>
+    <div class="card" id="fx-ml"><div class="hd2"><div><h2>Kết quả mô hình dự báo CI</h2><p class="desc">MAE của từng phương pháp qua ba giai đoạn đánh giá và hai độ trễ, kèm RMSE trên tập kiểm tra.</p></div><span class="fixchip">Cố định</span></div><div id="fx-ml-body"></div></div>
   </section>
   <section class="grid">
-    <div class="card"><h2>Nhật ký cập nhật</h2><p class="desc">Các lần tải dữ liệu và lỗi kết nối, mới nhất ở trên.</p><div class="log" id="log"></div></div>
+    <details class="card logd" id="logd"><summary><h2>Nhật ký cập nhật</h2><span class="logn" id="log-n"></span></summary><p class="desc">Các lần tải dữ liệu và lỗi kết nối, mới nhất ở trên.</p><div class="log" id="log"></div></details>
   </section>
   <dl id="prov" hidden></dl>
   <p class="foot" id="foot"></p>
@@ -479,6 +492,9 @@ const TZ = 'Asia/Ho_Chi_Minh';
 const MODES = ['SYNTHETIC', 'REPLAY', 'SNAPSHOT', 'LIVE'], STATUS = ['COMPLETE', 'PARTIAL', 'NO_DATA', 'ERROR'], FSTATES = ['FRESH', 'DELAYED', 'STALE', 'UNKNOWN'];
 const MISSING = ['MISSING_CAPTURE', 'PARTIAL_CAPTURE', 'INVALID_QC', 'WEATHER_UNAVAILABLE', 'NO_SOURCE', 'UNKNOWN'];
 const MISSING_VI = { MISSING_CAPTURE: 'Không thu được', PARTIAL_CAPTURE: 'Thu thiếu một phần', INVALID_QC: 'Không qua QC', WEATHER_UNAVAILABLE: 'Thiếu thời tiết', NO_SOURCE: 'Không có nguồn', UNKNOWN: 'Chưa rõ lý do' };
+const MODEL_VI = { RF_selected: 'Random Forest', B3_hybrid: 'B3 (lai)', B2_hist_mean: 'B2 (lịch sử)', B1_fallback: 'B1 fallback' };
+const STAGE_VI = { OOF: 'Huấn luyện (OOF)', Validation: 'Kiểm định', Test: 'Kiểm tra' };
+const shortId = id => { const m = /^P_([0-9a-f]{4})/i.exec(id); return m ? m[1] : id; };
 const ISO_RE = /^(\d{4}-\d{2}-\d{2})T(\d{2}):(\d{2}):(\d{2})(\.\d{1,6})?\+07:00$/;
 const Q = new URLSearchParams(location.search);
 const POLL_MS = Math.round(1000 * Math.min(300, Math.max(Q.has('test') ? 0.2 : 5, Number(Q.get('poll')) || CFG.poll_seconds || 60)));
@@ -714,6 +730,7 @@ function simNow() {
 function addLog(kind, text, ver) {
   S.log.unshift({ t: now(), kind, text, ver: ver || '', id: ++S.logSeq });
   if (S.log.length > 200) S.log.length = 200;
+  if (kind === 'err' || kind === 'rej') { const d = document.getElementById('logd'); if (d) d.open = true; } // lỗi luôn hiện, không bị gập
 }
 
 // nạp một snapshot ở chế độ theo dõi. Trả 'applied' | 'same' | 'rejected'
@@ -861,9 +878,10 @@ function renderStatus() {
   const pill = $('state'); pill.className = `state st-${st}`; pill.innerHTML = STATE_ICON[st]; pill.appendChild(el('span', null, STATE_VI[st]));
   const src = f || repSession();
   const badge = !src ? null : src.source_mode === 'SYNTHETIC' ? ['synth', S.mode === 'replay' ? 'SYNTHETIC DEMO · phát lại dữ liệu mô phỏng' : 'SYNTHETIC DEMO · simulated stream']
-    : isObs(src) ? ['synth obs', `DỮ LIỆU QUAN SÁT · ${scopeOf(src) === 'research' ? 'RESEARCH FULL24' : scopeOf(src) === 'operational' ? 'OPERATIONAL' : 'CHƯA RÕ PHẠM VI'} · phát lại ${dmy(src.session_date)} · không phải LIVE${S.mode === 'replay' && S.rep.scope === 'all' ? ' · mô tả mở rộng' : ''}`] : null;
+    : isObs(src) ? ['synth obs', `DỮ LIỆU QUAN SÁT · ${scopeOf(src) === 'research' ? 'RESEARCH FULL24' : scopeOf(src) === 'operational' ? 'OPERATIONAL' : 'CHƯA RÕ PHẠM VI'} · phát lại ${dmy(src.session_date)}${S.mode === 'replay' && S.rep.scope === 'all' ? ' · mô tả mở rộng' : ''}`] : null;
   $('synth').hidden = !badge;
   if (badge) { $('synth').className = badge[0]; $('synth-txt').textContent = badge[1]; }
+  $('meta').classList.toggle('rep', S.mode === 'replay');
   $('m-date').textContent = f ? dmy(f.session_date) : '—';
   $('m-slot').textContent = f ? f.time_slot : '—';
   $('m-obs').textContent = f ? hms(f.observed_at) : '—';
@@ -934,7 +952,8 @@ function buildDirs(cat) {
     const ci = el('div', 'ci'); const b = el('b', 'num', '—'); const bar = el('div', 'bar'); bar.appendChild(el('i')); ci.append(b, bar);
     const row = el('div', 'row'); const sp = el('span'); sp.innerHTML = ICON.speed; sp.appendChild(el('span', 'num', '—'));
     const wx = el('span'); wx.innerHTML = ICON.none; wx.appendChild(el('span', null, '—')); row.append(sp, wx);
-    d.append(hd, el('div', 'id mono', c.id), ci, row, el('div', 'hist', ''), el('div', 'chipbox'));
+    const idEl = el('div', 'id mono', shortId(c.id)); idEl.title = c.id;
+    d.append(hd, idEl, ci, row, el('div', 'hist', ''), el('div', 'chipbox'));
     box.appendChild(d);
   }
 }
@@ -964,7 +983,7 @@ function renderDirs(f, cat) {
     }
     const box = d.querySelector('.chipbox'); box.textContent = '';
     if (r && r.missing_reason) for (const code of r.missing_reason.split(';')) {
-      const c = el('span', `miss-chip${code === 'WEATHER_UNAVAILABLE' ? ' w' : ''}`); c.innerHTML = ICON.warn; c.appendChild(el('span', null, `${MISSING_VI[code] || code} · ${code}`)); box.appendChild(c);
+      const c = el('span', `miss-chip${code === 'WEATHER_UNAVAILABLE' ? ' w' : ''}`); c.title = code; c.innerHTML = ICON.warn; c.appendChild(el('span', null, MISSING_VI[code] || code)); box.appendChild(c);
     }
   }
 }
@@ -1031,7 +1050,7 @@ function renderCharts(f, frames, cat) {
 }
 
 function renderLog() {
-  const box = $('log'); box.textContent = '';
+  const box = $('log'); box.textContent = ''; $('log-n').textContent = S.log.length ? `(${S.log.length})` : '';
   if (!S.log.length) { box.appendChild(el('p', 'empty-note', 'Chưa có sự kiện.')); return; }
   const t = el('table'), hd = el('tr'); ['Giờ máy', 'Loại', 'Nội dung', 'data_version'].forEach(h => hd.appendChild(el('th', null, h)));
   t.appendChild(hd);
@@ -1095,14 +1114,20 @@ function renderReplayCtl() {
 const exCache = new Map();
 function explore(ix) {
   const key = ix.join(); if (exCache.has(key)) return exCache.get(key);
-  const e = { days: ix.length, nr: 0, no: 0, keys: 0, nci: 0, nsp: 0, nw: 0, sum: 0, byDay: [], prof: { weekday: SLOTS.map(() => [0, 0]), weekend: SLOTS.map(() => [0, 0]) } };
+  const e = { days: ix.length, nr: 0, no: 0, keys: 0, nci: 0, nsp: 0, nw: 0, sum: 0, byDay: [], prof: { weekday: SLOTS.map(() => [0, 0]), weekend: SLOTS.map(() => [0, 0]) },
+    psp: { weekday: SLOTS.map(() => [0, 0]), weekend: SLOTS.map(() => [0, 0]) }, rank: new Map(), cat: null };
   for (const i of ix) {
     const s = S.rep.sessions[i], sc = scopeOf(s), dt = dayType(s.session_date); let ds = 0, dn = 0;
     if (sc === 'research') e.nr++; else if (sc === 'operational') e.no++;
-    s.frames.forEach((f, j) => f.rows.forEach(r => {
+    if (!e.cat && s.frames.length) e.cat = catalogOf(s.frames[0]);
+    const rd = new Map();
+    s.frames.forEach((f, j) => { const jj = SLOTS.indexOf(f.time_slot); f.rows.forEach(r => {
       e.keys++; e.nsp += r.quality_flags.valid_speed; e.nw += r.quality_flags.valid_weather;
-      if (r.quality_flags.valid_ci && r.congestion_index != null) { e.nci++; e.sum += r.congestion_index; ds += r.congestion_index; dn++; e.prof[dt][j][0] += r.congestion_index; e.prof[dt][j][1]++; }
-    }));
+      if (r.quality_flags.valid_speed && r.speed_kmh != null && jj >= 0) { e.psp[dt][jj][0] += r.speed_kmh; e.psp[dt][jj][1]++; }
+      if (r.quality_flags.valid_ci && r.congestion_index != null) { e.nci++; e.sum += r.congestion_index; ds += r.congestion_index; dn++; e.prof[dt][j][0] += r.congestion_index; e.prof[dt][j][1]++;
+        const a = rd.get(r.segment_direction_id) || [0, 0]; a[0] += r.congestion_index; a[1]++; rd.set(r.segment_direction_id, a); }
+    }); });
+    for (const [id, [a, n]] of rd) { const q = e.rank.get(id) || [0, 0]; q[0] += a / n; q[1]++; e.rank.set(id, q); }
     e.byDay.push({ d: s.session_date, sc, dt, mean: dn ? ds / dn : null, n: dn });
   }
   e.mean = e.nci ? e.sum / e.nci : null;
@@ -1110,7 +1135,7 @@ function explore(ix) {
 }
 function renderExplore() {
   const sec = $('explore'), sc = S.rep.scope, show = S.mode === 'replay' && sc !== 'demo' && scopeIdx().length > 0;
-  sec.hidden = !show; if (!show) return;
+  sec.hidden = !show; if (!show || TAB !== 'data') return; // chỉ vẽ khi tab đang hiện, tránh Plotly đo sai bề rộng
   const ix = scopeIdx(), key = `${sc}|${ix.join()}`; if (sec.dataset.key === key) return; sec.dataset.key = key;
   const e = explore(ix);
   $('ex-title').textContent = `Khám phá theo phạm vi · ${SCOPE_VI[sc]}`;
@@ -1147,6 +1172,24 @@ function renderExplore() {
   Plotly.react('c-prof', prof, LAYOUT({ showlegend: prof.length > 1, legend: { orientation: 'h', y: 1.14, x: 0 },
     xaxis: { type: 'category', categoryorder: 'array', categoryarray: SLOTS, range: [-0.5, 36.5], tickvals: TICK_SLOTS, showgrid: false, fixedrange: true, linecolor: C.axis },
     yaxis: { gridcolor: C.hair, rangemode: 'tozero', tickformat: '.2f', fixedrange: true }, margin: { l: 48, r: 12, t: 26, b: 38 } }), PCFG);
+  const psp = []; const SPC = { weekday: C.ci, weekend: C.sp };
+  for (const dt of ['weekday', 'weekend']) {
+    if (!e.byDay.some(x => x.dt === dt)) continue;
+    psp.push({ type: 'scatter', mode: 'lines+markers', name: DT_VI[dt], x: SLOTS, y: e.psp[dt].map(([a, n]) => n ? a / n : null), customdata: e.psp[dt].map(v => v[1]),
+      line: { color: SPC[dt], width: 2 }, marker: { size: 5, color: SPC[dt] }, connectgaps: false, hovertemplate: `%{x} · ${DT_VI[dt]}<br>%{y:.2f} km/h (n = %{customdata})<extra></extra>` });
+  }
+  Plotly.react('c-profsp', psp, LAYOUT({ showlegend: psp.length > 1, legend: { orientation: 'h', y: 1.14, x: 0 },
+    xaxis: { type: 'category', categoryorder: 'array', categoryarray: SLOTS, range: [-0.5, 36.5], tickvals: TICK_SLOTS, showgrid: false, fixedrange: true, linecolor: C.axis },
+    yaxis: { gridcolor: C.hair, rangemode: 'tozero', tickformat: '.0f', fixedrange: true, title: { text: 'km/h', font: { size: 12.5 } } }, margin: { l: 52, r: 12, t: 26, b: 38 } }), PCFG);
+  const cat = e.cat || CFG.catalogs.main12, labs = catLabels(cat);
+  const rk = cat.map((c, i) => { const q = e.rank.get(c.id); return { lab: plotSafe(labs[i]), id: c.id, v: q ? q[0] / q[1] : null, n: q ? q[1] : 0 }; })
+    .filter(x => x.v != null).sort((a, b) => a.v - b.v);
+  const vmax = rk.length ? Math.max(...rk.map(x => x.v)) : 1;
+  Plotly.react('c-rank', [{ type: 'bar', orientation: 'h', y: rk.map(x => x.lab), x: rk.map(x => x.v), marker: { color: rk.map(x => rampColor(x.v)) },
+    text: rk.map(x => nfv(x.v, 3)), textposition: 'outside', cliponaxis: false, textfont: { color: C.ink, size: 12 }, customdata: rk.map(x => x.n),
+    hovertemplate: '%{y}<br>CI TB đều ngày %{x:.3f} (%{customdata} ngày)<extra></extra>' }],
+    LAYOUT({ bargap: 0.22, barcornerradius: 3, margin: { l: 190, r: 40, t: 6, b: 30 },
+      xaxis: { range: [0, vmax * 1.18], gridcolor: C.hair, tickformat: '.1f', fixedrange: true }, yaxis: { type: 'category', showgrid: false, fixedrange: true, automargin: true, tickfont: { size: 12 } } }), PCFG);
 }
 // ---------- panel cố định: dựng một lần từ bảng đã khóa, không phụ thuộc phạm vi hay bộ lọc
 function renderFixed() {
@@ -1160,25 +1203,24 @@ function renderFixed() {
     ['Phạm vi', `${K.days} ngày (${dmy(RS.manifest.dates[0])}–${dmy(RS.manifest.dates[RS.manifest.dates.length - 1])}, thiếu 23/11) · 12 hướng · 37 mốc · ${fint(K.keys)} khóa`],
     ['Số đo hợp lệ', `CI ${fint(desc.CI.n)} · tốc độ ${fint(desc.Speed.n)} · mưa ${fint(desc.Rain.n)}`],
     ['Trung bình', `CI ${nfv(desc.CI.mean, 4)} (trung vị ${nfv(desc.CI.median, 4)}) · tốc độ ${nfv(desc.Speed.mean, 2)} km/h`],
-    ['Cuối tuần − ngày thường, CI', `${sg(wk.CI.gap, 4)} (${sg(wk.CI.pct, 2)}%) · ${ci95(ef('CI', 'week'), 4)}`],
-    ['Cuối tuần − ngày thường, tốc độ', `${sg(wk.Speed.gap, 3)} km/h (${sg(wk.Speed.pct, 2)}%) · ${ci95(ef('Speed', 'week'), 3)} · nhạy với lọc phiên đủ`],
     ['Đỉnh CI trung bình', `${pk.CI.time_slot} (CI ${nfv(pk.CI.value, 4)}) · tốc độ thấp nhất ${pk.Speed.time_slot} (${nfv(pk.Speed.value, 2)} km/h) · đỉnh từng ngày khác nhau`],
-    ['Hai chiều Nguyễn Oanh (1166 − 9f53), CI', `${sg(ef('CI', 'paired').point, 4)} · ${ci95(ef('CI', 'paired'), 4)}`],
-    ['Mưa − khô, cân bằng ô hướng × giờ, CI', `${sg(ef('CI', 'rain_cell').point, 4)} · ${ci95(ef('CI', 'rain_cell'), 4)}`],
   ];
   const t = el('table', 'ftab');
   for (const [k, v] of rows) { const tr = el('tr'); tr.append(el('th', null, k), el('td', null, v)); t.appendChild(tr); }
-  const b1 = $('fx-res-body'); b1.append(t, el('p', 'fnote', 'Khoảng 95% từ 10.000 lượt bootstrap theo ngày. Kết quả mô tả mẫu 12 hướng × 24 ngày.'));
+  const fo = el('div', 'chart'); fo.id = 'c-forest';
+  const b1 = $('fx-res-body'); b1.append(el('h3', 'h3', 'Ba so sánh chính: ước lượng và khoảng tin cậy 95%'), fo,
+    el('p', 'fnote', `Chấm là ước lượng, vạch ngang là khoảng 95% từ 10.000 lượt bootstrap theo ngày; chấm rỗng là khoảng chứa 0. Cuối tuần − ngày thường: CI ${sg(wk.CI.pct, 2)}%, tốc độ ${sg(wk.Speed.pct, 2)}% (hiệu tốc độ nhạy với lọc phiên đủ).`),
+    t, el('p', 'fnote', 'Kết quả mô tả mẫu 12 hướng × 24 ngày.'));
   const ML = RS.ml.rows, get = (st, sc, m) => ML.find(r => r.stage === st && r.scenario === sc && r.model === m);
   const models = ['RF_selected', 'B3_hybrid', 'B2_hist_mean', 'B1_fallback'], stages = ['OOF', 'Validation', 'Test'];
   const t2 = el('table', 'ftab'), hd = el('tr'); hd.append(el('th', null, 'Phương pháp'), el('th', null, 'Độ trễ'));
-  for (const st of stages) { const th = el('th', 'n', st === 'OOF' ? 'OOF (CV train)' : st); th.appendChild(el('small', null, 'MAE (CI)')); hd.appendChild(th); }
-  { const th = el('th', 'n', 'Test'); th.appendChild(el('small', null, 'RMSE (CI)')); hd.appendChild(th); }
+  for (const st of stages) { const th = el('th', 'n', STAGE_VI[st]); th.appendChild(el('small', null, 'MAE (CI)')); hd.appendChild(th); }
+  { const th = el('th', 'n', STAGE_VI.Test); th.appendChild(el('small', null, 'RMSE (CI)')); hd.appendChild(th); }
   t2.appendChild(hd);
   for (const sc of ['t_minus_5', 't_minus_10']) {
     models.forEach((m, i) => {
       const tr = el('tr', [m === 'RF_selected' ? 'best' : '', i === 0 && sc === 't_minus_10' ? 'sep' : ''].join(' ').trim() || null);
-      tr.append(el('td', null, m), el('td', 'lag', sc.replace('t_minus_', 't − ')));
+      tr.append(el('td', null, MODEL_VI[m]), el('td', 'lag', sc.replace('t_minus_', 't − ')));
       for (const st of stages) {
         const r = get(st, sc, m), td = el('td', 'n', r ? nfv(r.mae, 4) : '—');
         if (r && r.rf_improvement_pct != null) td.appendChild(el('small', null, `RF −${nfv(r.rf_improvement_pct, 1)}%`));
@@ -1189,7 +1231,7 @@ function renderFixed() {
     });
   }
   const ns = st => (ML.find(r => r.stage === st) || {}).n;
-  const mlNote = el('p', 'fnote', `n: OOF ${fint(ns('OOF'))} · Validation ${fint(ns('Validation'))} · Test ${fint(ns('Test'))}. Dòng nhỏ là mức RF giảm MAE so với phương pháp đó.`);
+  const mlNote = el('p', 'fnote', `n: Huấn luyện (OOF) ${fint(ns('OOF'))} · Kiểm định ${fint(ns('Validation'))} · Kiểm tra ${fint(ns('Test'))}. Dòng nhỏ là mức Random Forest (RF) giảm MAE so với phương pháp đó.`);
   mlNote.title = 'RF giảm MAE = 100 × (MAE so sánh − MAE RF) / MAE so sánh';
   $('fx-ml-body').append(t2, mlNote);
   renderMl();
@@ -1197,25 +1239,59 @@ function renderFixed() {
 function renderMl() {
   const ML = RS.ml.rows, get = (st, sc, m) => ML.find(r => r.stage === st && r.scenario === sc && r.model === m), ns = st => (ML.find(r => r.stage === st) || {}).n;
   const models = ['RF_selected', 'B3_hybrid', 'B2_hist_mean', 'B1_fallback'], v4 = r => r ? nfv(r.mae, 4) : '—';
-  const rf5 = get('Test', 't_minus_5', 'RF_selected'), rf10 = get('Test', 't_minus_10', 'RF_selected'), b1 = get('Test', 't_minus_5', 'B1_fallback');
+  const rf5 = get('Test', 't_minus_5', 'RF_selected'), rf10 = get('Test', 't_minus_10', 'RF_selected');
+  const b3 = get('Test', 't_minus_5', 'B3_hybrid'), b2 = get('Test', 't_minus_5', 'B2_hist_mean'), b1 = get('Test', 't_minus_5', 'B1_fallback');
+  const gp = (r, d) => r && r.rf_improvement_pct != null ? `−${nfv(r.rf_improvement_pct, d)}%` : '—';
   const box = (id, lab, val, note) => { const d = el('div', 'kpi'); if (id) d.id = id; d.append(el('div', 'lab', lab), el('div', 'val num', val), el('div', 'note', note)); return d; };
   $('ml-kpis').append(
-    box('ml-a', 'RF_selected · MAE Test (t − 5)', v4(rf5), rf5 ? `RMSE ${nfv(rf5.rmse, 4)}` : ''),
-    box('ml-b', 'RF giảm MAE so với B1_fallback', b1 && b1.rf_improvement_pct != null ? `−${nfv(b1.rf_improvement_pct, 1)}%` : '—', 'Phần Test, độ trễ t − 5'),
-    box(null, 'RF_selected · MAE Test (t − 10)', v4(rf10), rf10 ? `RMSE ${nfv(rf10.rmse, 4)}` : ''),
-    box(null, 'Số mẫu Test', fint(ns('Test')), `Validation ${fint(ns('Validation'))} · OOF ${fint(ns('OOF'))}`));
+    box('ml-a', 'Random Forest · MAE kiểm tra (t − 5)', v4(rf5), rf5 ? `RMSE ${nfv(rf5.rmse, 4)}` : ''),
+    box('ml-b', 'Random Forest giảm MAE so với B3 (lai)', gp(b3, 2), `Kiểm tra t − 5 · ${gp(b2, 1)} so với B2 · ${gp(b1, 1)} so với B1`),
+    box(null, 'Random Forest · MAE kiểm tra (t − 10)', v4(rf10), rf10 ? `RMSE ${nfv(rf10.rmse, 4)}` : ''),
+    box(null, 'Số mẫu kiểm tra', fint(ns('Test')), `Kiểm định ${fint(ns('Validation'))} · Huấn luyện (OOF) ${fint(ns('OOF'))}`));
   drawMl();
   $('ml-sum').hidden = false;
 }
 function drawMl() {
-  if (!RS) return;
+  const g = $('c-ml'); if (!RS || TAB !== 'ml' || g.dataset.theme === THEME) return; g.dataset.theme = THEME; // chỉ vẽ khi tab đang hiện
   const ML = RS.ml.rows, get = (st, sc, m) => ML.find(r => r.stage === st && r.scenario === sc && r.model === m);
-  const models = ['RF_selected', 'B3_hybrid', 'B2_hist_mean', 'B1_fallback'], v4 = r => r ? nfv(r.mae, 4) : '—';
-  const tr = (sc, name, color) => { const r = models.map(m => get('Test', sc, m)); return { type: 'bar', name, x: models, y: r.map(x => x ? x.mae : null), marker: { color },
+  const models = ['RF_selected', 'B3_hybrid', 'B2_hist_mean', 'B1_fallback'], names = models.map(m => MODEL_VI[m]), v4 = r => r ? nfv(r.mae, 4) : '—';
+  const tr = (sc, name, color) => { const r = models.map(m => get('Test', sc, m)); return { type: 'bar', name, x: names, y: r.map(x => x ? x.mae : null), marker: { color },
     text: r.map(v4), textposition: 'outside', cliponaxis: false, textfont: { color: C.ink, size: 12.5 }, hovertemplate: `%{x} · ${name}<br>MAE %{y:.4f}<extra></extra>` }; };
-  Plotly.newPlot('c-ml', [tr('t_minus_5', 'độ trễ t − 5', C.ci), tr('t_minus_10', 'độ trễ t − 10', C.sp)],
+  Plotly.react('c-ml', [tr('t_minus_5', 'độ trễ t − 5', C.ci), tr('t_minus_10', 'độ trễ t − 10', C.sp)],
     LAYOUT({ showlegend: true, legend: { orientation: 'h', x: 0, y: 1.1 }, barmode: 'group', bargap: 0.3, bargroupgap: 0.08, barcornerradius: 4, margin: { l: 60, r: 12, t: 34, b: 40 },
       xaxis: { fixedrange: true, linecolor: C.axis }, yaxis: { gridcolor: C.hair, rangemode: 'tozero', tickformat: '.3f', fixedrange: true, title: { text: 'MAE (CI)', font: { size: 13 } } } }), PCFG);
+  const base = ['B3_hybrid', 'B2_hist_mean', 'B1_fallback'], bn = base.map(m => MODEL_VI[m]);
+  const gt = (st, sc, color, pat) => { const r = base.map(m => get(st, sc, m)), name = `${STAGE_VI[st]} ${sc.replace('t_minus_', 't − ')}`;
+    return { type: 'bar', name, x: bn, y: r.map(x => x ? x.rf_improvement_pct : null), marker: { color, opacity: pat ? 0.5 : 1, line: { color, width: 1.5 } },
+      text: r.map(x => x ? nfv(x.rf_improvement_pct, 1) : ''), textposition: 'outside', cliponaxis: false, textfont: { color: C.ink, size: 11.5 },
+      hovertemplate: `%{x} · ${name}<br>Random Forest giảm MAE %{y:.2f}%<extra></extra>` }; };
+  Plotly.react('c-mlgain', [gt('Validation', 't_minus_5', C.ci, '/'), gt('Validation', 't_minus_10', C.sp, '/'), gt('Test', 't_minus_5', C.ci, ''), gt('Test', 't_minus_10', C.sp, '')],
+    LAYOUT({ showlegend: true, legend: { orientation: 'h', x: 0, y: 1.16 }, barmode: 'group', bargap: 0.25, bargroupgap: 0.06, barcornerradius: 3, margin: { l: 56, r: 12, t: 44, b: 40 },
+      xaxis: { fixedrange: true, linecolor: C.axis }, yaxis: { gridcolor: C.hair, rangemode: 'tozero', ticksuffix: '%', fixedrange: true, title: { text: 'Mức giảm MAE (%)', font: { size: 13 } } } }), PCFG);
+}
+function drawForest() {
+  const g = $('c-forest'); if (!g || !RS || TAB !== 'data' || g.dataset.theme === THEME) return; g.dataset.theme = THEME;
+  const K = RS.kpis, ef = (m, e) => K.effects.find(r => r.metric === m && r.estimate === e);
+  const ROWS = [['week', 'Cuối tuần − ngày thường'], ['paired', 'Nguyễn Oanh 1166 − 9f53'], ['rain_cell', 'Mưa − khô (cân bằng ô)']], cats = ROWS.map(x => x[1]).reverse();
+  const sgn = (v, d) => `${v > 0 ? '+' : ''}${nfv(v, d)}`, tr = [];
+  for (const [m, xa, ya, d, u] of [['CI', 'x', 'y', 4, ''], ['Speed', 'x2', 'y2', 3, ' km/h']]) for (const z of [false, true]) {
+    const rs = ROWS.map(([e, lab]) => [ef(m, e), lab]).filter(([r]) => r && !!r.contains_zero === z); if (!rs.length) continue;
+    const col = z ? C.ink2 : C.ci;
+    tr.push({ type: 'scatter', mode: 'markers+text', xaxis: xa, yaxis: ya, x: rs.map(([r]) => r.point), y: rs.map(([, l]) => l),
+      error_x: { type: 'data', symmetric: false, array: rs.map(([r]) => r.high - r.point), arrayminus: rs.map(([r]) => r.point - r.low), color: col, thickness: 2, width: 7 },
+      marker: { size: 12, color: z ? C.surf : col, symbol: 'circle', line: { width: 2.5, color: col } },
+      text: rs.map(([r]) => sgn(r.point, d)), textposition: 'top center', textfont: { color: C.ink, size: 12 },
+      customdata: rs.map(([r]) => [sgn(r.point, d), nfv(r.low, d), nfv(r.high, d)]),
+      hovertemplate: `%{y}<br>${m === 'CI' ? 'Chênh lệch CI' : 'Chênh lệch tốc độ'} %{customdata[0]}${u}<br>95% [%{customdata[1]}; %{customdata[2]}]${z ? ' · khoảng chứa 0' : ''}<extra></extra>` });
+  }
+  const yax = { type: 'category', categoryorder: 'array', categoryarray: cats, range: [-0.6, 2.7], showgrid: false, fixedrange: true };
+  const z0 = xr => ({ type: 'line', xref: xr, yref: 'paper', x0: 0, x1: 0, y0: 0, y1: 1, line: { color: C.axis, width: 1.5, dash: 'dash' } });
+  const ttl = (x, s) => ({ xref: 'paper', yref: 'paper', x, y: 1.02, xanchor: 'center', yanchor: 'bottom', showarrow: false, text: s, font: { size: 13, color: C.ink } });
+  Plotly.react('c-forest', tr, LAYOUT({ margin: { l: 190, r: 16, t: 30, b: 34 },
+    xaxis: { domain: [0, 0.47], gridcolor: C.hair, zeroline: false, tickformat: '.2f', fixedrange: true },
+    xaxis2: { domain: [0.53, 1], gridcolor: C.hair, zeroline: false, tickformat: '.1f', fixedrange: true },
+    yaxis: Object.assign({ automargin: true }, yax), yaxis2: Object.assign({ anchor: 'x2', showticklabels: false }, yax),
+    shapes: [z0('x'), z0('x2')], annotations: [ttl(0.235, 'Chênh lệch CI'), ttl(0.765, 'Chênh lệch tốc độ (km/h)')] }), PCFG);
 }
 // ============================================================ chế độ sáng / tối
 let THEME = 'light';
@@ -1227,8 +1303,8 @@ function setTheme(t, redraw = true) {
   const ic = THEME === 'dark' ? 'sun' : 'moon'; b.querySelector('.ico').innerHTML = ICON[ic];
   try { localStorage.setItem('hcm-theme', THEME); } catch (e) { /* file:// có thể chặn */ }
   if (!redraw) return;
-  $('explore').dataset.key = ''; render();
-  if ($('ml-sum').dataset.drawn !== '0' && RS && $('c-ml').data) drawMl();
+  $('explore').dataset.key = ''; $('c-ml').dataset.theme = ''; const fo = $('c-forest'); if (fo) fo.dataset.theme = '';
+  render();
 }
 let prevSlotFrame = null;
 // ============================================================ 3 tab
@@ -1260,9 +1336,10 @@ function render() {
   syncTab();
   const f = curFrame(), frames = curFrames(), cat = catalogOf(f);
   const prev = f ? frames.get(SLOTS[SLOTS.indexOf(f.time_slot) - 1]) : null;
-  renderStatus(); renderReplayCtl(); renderKpis(f, prev, cat); renderDirs(f, cat); renderCharts(f, frames, cat); renderExplore(); renderFixed(); renderLog(); renderProv(f);
+  renderStatus(); renderReplayCtl(); renderKpis(f, prev, cat); renderDirs(f, cat); renderCharts(f, frames, cat); renderExplore(); renderFixed(); drawForest(); drawMl(); renderLog(); renderProv(f);
   $('foot').textContent = f && f.source_mode === 'SYNTHETIC' ? 'Dữ liệu mô phỏng để trình diễn, không phải quan sát thật.'
-    : 'Nguồn dữ liệu (TomTom Traffic Flow, Open-Meteo, © OpenStreetMap contributors) và phạm vi nghiên cứu (24 ngày · 12 hướng).';
+    : 'Nguồn dữ liệu (TomTom Traffic Flow, Open-Meteo, © OpenStreetMap contributors) và phạm vi nghiên cứu (24 ngày · 12 hướng).'
+      + (f && isObs(f) ? ' Dữ liệu quan sát được phát lại sau phiên, không phải LIVE.' : '');
   prevSlotFrame = f;
 }
 
@@ -1507,7 +1584,7 @@ async function runSelfTest() {
   // Research: tham chiếu LOO, nhãn, trạng thái
   setScope('research'); S.rep.si = S.rep.sessions.indexOf(r1); S.rep.idx = 0; $('r-session').dataset.n = ''; render();
   const t = $('synth-txt').textContent;
-  ok('nhãn QUAN SÁT · RESEARCH FULL24 · không phải LIVE, trạng thái REPLAY', t.includes('RESEARCH FULL24') && t.includes('không phải LIVE') && !t.includes('SYNTHETIC') && displayState(curFrame()) === 'REPLAY', t);
+  ok('nhãn QUAN SÁT · RESEARCH FULL24, footer ghi không phải LIVE, trạng thái REPLAY', t.includes('RESEARCH FULL24') && $('foot').textContent.includes('không phải LIVE') && !t.includes('SYNTHETIC') && displayState(curFrame()) === 'REPLAY', t);
   S.mode = 'monitor'; S.hasProvider = true; S.conn = 'ok';
   ok('frame REPLAY qua provider ở chế độ theo dõi: REPLAY, không LIVE', displayState(r1.frames[5]) === 'REPLAY' && displayState(Object.assign(clone(r1.frames[5]), { source_status: 'NO_DATA' })) === 'NODATA', displayState(r1.frames[5]));
   S.mode = 'replay'; render();
@@ -1577,7 +1654,7 @@ async function runSelfTest() {
       rjr('timezone UTC', p => { p.timezone = 'UTC'; p.frames.forEach(f => { f.timezone = 'UTC'; }); });
     }
     render(); const fx = $('fixed').innerHTML, ft = $('fixed').textContent;
-    ok('panel cố định: số Full24 và bảng ML', !$('fixed').hidden && ft.includes(realRS.kpis.peak.find(r => r.metric === 'CI').time_slot) && ft.includes(fint(realRS.kpis.description.find(r => r.metric === 'CI').n)) && ft.includes(nfv(realRS.kpis.week.find(r => r.metric === 'CI').gap, 4)) && ft.includes(nfv(realRS.ml.rows.find(r => r.stage === 'Test' && r.scenario === 't_minus_5' && r.model === 'RF_selected').mae, 4)) && ft.includes('Validation') && ft.includes(nfv(realRS.ml.rows.find(r => r.stage === 'Test' && r.scenario === 't_minus_5' && r.model === 'RF_selected').rmse, 4)) && ft.includes(nfv(realRS.ml.rows.find(r => r.stage === 'Validation' && r.scenario === 't_minus_10' && r.model === 'B3_hybrid').mae, 4)) && $('fx-ml-body').querySelectorAll('tr').length === 9, ft.slice(0, 200));
+    ok('panel cố định: số Full24 và bảng ML', !$('fixed').hidden && ft.includes(realRS.kpis.peak.find(r => r.metric === 'CI').time_slot) && ft.includes(fint(realRS.kpis.description.find(r => r.metric === 'CI').n)) && ft.includes(nfv(realRS.kpis.week.find(r => r.metric === 'CI').gap, 4)) && ft.includes(nfv(realRS.ml.rows.find(r => r.stage === 'Test' && r.scenario === 't_minus_5' && r.model === 'RF_selected').mae, 4)) && ft.includes('Kiểm định') && ft.includes(nfv(realRS.ml.rows.find(r => r.stage === 'Test' && r.scenario === 't_minus_5' && r.model === 'RF_selected').rmse, 4)) && ft.includes(nfv(realRS.ml.rows.find(r => r.stage === 'Validation' && r.scenario === 't_minus_10' && r.model === 'B3_hybrid').mae, 4)) && $('fx-ml-body').querySelectorAll('tr').length === 9, ft.slice(0, 200));
     let same = true;
     for (const sc of ['operational', 'all', 'research', 'demo', 'all']) { setScope(sc); if ($('fixed').innerHTML !== fx) same = false; }
     S.rep.flt.research = false; setScope('all'); if ($('fixed').innerHTML !== fx) same = false; S.rep.flt.research = true; setScope('all');
