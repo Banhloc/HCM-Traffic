@@ -50,8 +50,6 @@ main { padding: 16px 24px 40px; max-width: 1440px; }
 .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(560px, 1fr)); gap: 14px; }
 .chart { width: 100%; height: 360px; } .chart.tall { height: 470px; } .chart.short { height: 300px; }
 .note { background: var(--warn-bg); border: 1px solid var(--warn-border); padding: 8px 12px; border-radius: 6px; font-size: 13.5px; margin-bottom: 14px; }
-ul.find { margin: 4px 0 0; padding-left: 20px; } ul.find li { margin: 4px 0; }
-ul.find .ev { color: var(--text-secondary); font-size: 13px; }
 table { border-collapse: collapse; width: 100%; font-size: 13.5px; font-variant-numeric: tabular-nums; }
 th, td { border-bottom: 1px solid var(--grid); padding: 5px 8px; text-align: left; vertical-align: top; }
 th { color: var(--text-secondary); font-weight: 600; }
@@ -153,11 +151,6 @@ html[data-theme="dark"] .pass { color: #7ff0c6; } html[data-theme="dark"] .fail 
 
   <!-- 1. Tổng quan -->
   <section class="panel on" id="p-overview">
-    <div class="card fixed">
-      <h2>Phát hiện chính <span class="chip co">Cố định · Full24</span></h2>
-      <p class="desc">Mô tả trong mẫu 12 hướng × 24 ngày. Khoảng [ ] là bootstrap 95% theo cụm ngày (10.000 lượt).</p>
-      <ul class="find" id="findings"></ul>
-    </div>
     <div class="grid2">
       <div class="card">
         <h2 id="t-miss">Tỷ lệ thiếu theo hướng và ngày <span class="chip loc">Theo bộ lọc</span></h2>
@@ -165,7 +158,7 @@ html[data-theme="dark"] .pass { color: #7ff0c6; } html[data-theme="dark"] .fail 
         <div class="chart tall" id="c-miss"></div>
       </div>
       <div class="card fixed">
-        <h2>Mặt nạ hợp lệ và lý do thiếu <span class="chip co">Cố định · Full24</span></h2>
+        <h2>Mask hợp lệ và lý do thiếu <span class="chip co">Cố định · Full24</span></h2>
         <p class="desc">Mỗi chỉ tiêu dùng cờ hợp lệ riêng, so sánh theo cặp dùng phần giao. Lượng mưa là cửa sổ 15 phút lặp giữa các mốc (<span id="ww"></span>), không cộng dồn.</p>
         <table id="t-masks"></table>
         <table id="t-reasons" style="margin-top:12px"></table>
@@ -475,27 +468,6 @@ function daily() {
 const EF = (metric, est) => FX.effects.find(r => r.metric === metric && r.estimate === est);
 const RET = (metric, s) => FX.retention.find(r => r.metric === metric && r.sample === s);
 const INT = FX.integrity[0];
-function fixedText() {
-  const wk = EF('CI', 'week'), wkp = EF('CI', 'week_pct'), sw = EF('Speed', 'week'), swp = EF('Speed', 'week_pct');
-  const pr = EF('CI', 'paired'), rp = EF('CI', 'rain_pool'), rc = EF('CI', 'rain_cell');
-  const rk = FX.ranking.find(r => r.metric === 'CI' && r.route === 'P_d430b5182ed20151__A_TO_B');
-  const pk = FX.kpis.peak, w15 = FX.window15.find(r => r.time_slot === '17:45');
-  const lag30 = FX.lags.find(r => r.lag_minutes === 30), adj30 = FX.lag_adjusted.find(r => r.lag_minutes === 30);
-  const inf = FX.infra.find(r => r.first === 'signals_km' && r.second === 'CI_daily');
-  const C = RET('CI', 'C');
-  const li = [
-    [`Phạm vi: ${nf(INT.N)} khóa lịch; CI hợp lệ ${nf(INT.valid_ci)} khóa, trung bình ${nf(FX.kpis.description[0].mean, 5)}; tốc độ hợp lệ ${nf(INT.valid_speed)} khóa, trung bình ${nf(FX.kpis.description[1].mean, 3)} km/h; thời tiết hợp lệ ${nf(INT.valid_weather)} khóa.`, 'Không điền giá trị thiếu.'],
-    [`CI trung bình đều theo ngày cao nhất lúc ${pk[0].time_slot} (${nf(pk[0].value, 5)}), tốc độ thấp nhất cũng lúc ${pk[1].time_slot} (${nf(pk[1].value, 3)} km/h); cửa sổ 15 phút cao nhất 17:45–18:00 (${nf(w15.CI_daily, 5)}).`, 'Chỉ 43,85% lượt bootstrap chọn đúng 17:55, nên đây là đỉnh của đường trung bình.'],
-    [`Trương Định · d430 A→B thuộc ba hướng có CI cao nhất trong ${rk.days_top3}/24 ngày (đứng đầu ${rk.days_top1} ngày).`, 'Xếp hạng trong mẫu 12 hướng.'],
-    [`Hai chiều Nguyễn Oanh: 1166 B→A cao hơn 9f53 A→B ${sg(pr.point, 5)} CI ${iv(pr.low, pr.high, 5)} trên ${nf(FX.pair_days.filter(r => r.metric === 'CI').reduce((s, r) => s + r.count, 0))} cặp cùng ngày và mốc.`, 'Bình quân đều 24 ngày.'],
-    [`Cuối tuần CI thấp hơn ${nf(-wk.point, 5)} (${nf(wkp.point, 2)}%) ${iv(wk.low, wk.high, 5)}; tốc độ cao hơn ${nf(sw.point, 3)} km/h (${sg(swp.point, 2)}%) ${iv(sw.low, sw.high, 3)} trên mẫu chính.`, 'Giữ dấu cả 24 lần bỏ một ngày; riêng hiệu tốc độ nhạy với lọc phiên đủ.'],
-    [`Mưa − khô: gộp ${nf(rp.point, 5)} CI, cân bằng ${nf(rc.point, 5)} CI ${iv(rc.low, rc.high, 5)} khi so cùng hướng và mốc.`, 'Mưa dồn vào đầu phiên và cuối tuần, nên không suy ra mưa làm giảm ùn tắc.'],
-    [`CI cách 30 phút trong cùng phiên: Pearson gộp ${nf(lag30.pearson, 3)} trên ${nf(lag30.n)} cặp, còn ${nf(adj30.centered, 3)} sau khi loại nhịp giờ và mức nền phiên.`, 'Phần lớn đến từ mức nền từng phiên.'],
-    [`Mật độ đèn tín hiệu/km và CI theo hướng: Pearson ${nf(inf.pearson, 3)}, Spearman ${nf(inf.spearman, 3)} (12 hướng, 8 đường).`, 'Chỉ 12 điểm, mang tính thăm dò.'],
-    [`Chỉ ${C.sessions}/288 hướng-ngày có đủ cả ba chỉ tiêu suốt 37 mốc; lọc phiên đủ thay đổi thành phần mẫu.`, 'Vì vậy mỗi biến dùng mặt nạ hợp lệ riêng.'],
-  ];
-  document.getElementById('findings').innerHTML = li.map(([a, b]) => `<li>${a} <span class="ev">${b}</span></li>`).join('');
-}
 function tbl(id, head, rows, num = []) {
   document.getElementById(id).innerHTML = `<thead><tr>${head.map((h, i) => `<th class="${num.includes(i) ? 'n' : ''}">${h}</th>`).join('')}</tr></thead><tbody>` +
     rows.map(r => `<tr${r.hl ? ' class="hl"' : ''}>${r.map((c, i) => `<td class="${num.includes(i) ? 'n' : ''}">${c}</td>`).join('')}</tr>`).join('') + '</tbody>';
@@ -503,7 +475,7 @@ function tbl(id, head, rows, num = []) {
 function fixedOverview() {
   const N = INT.N, ww = FX.weather_windows[0];
   document.getElementById('ww').textContent = `${nf(ww.repeated)}/${nf(ww.adjacent)} cặp mốc liền kề dùng chung cửa sổ`;
-  tbl('t-masks', ['Mặt nạ / cờ', 'Khóa', '% trên 10.656'], [
+  tbl('t-masks', ['Mask / flag', 'Khóa', '% trên 10.656'], [
     ['valid_ci · mô tả CI', nf(INT.valid_ci), nf(100 * INT.valid_ci / N, 2) + '%'],
     ['valid_speed · mô tả tốc độ', nf(INT.valid_speed), nf(100 * INT.valid_speed / N, 2) + '%'],
     ['valid_weather · phân tích thời tiết', nf(INT.valid_weather), nf(100 * INT.valid_weather / N, 2) + '%'],
@@ -511,7 +483,7 @@ function fixedOverview() {
     ['is_missed_slot · mốc lỡ 26/11 16:00', nf(INT.is_missed_slot), nf(100 * INT.is_missed_slot / N, 2) + '%'],
     ['is_partial_slot · 4 mốc thu một phần', nf(INT.is_partial_slot), nf(100 * INT.is_partial_slot / N, 2) + '%'],
     ['is_domain_violation', nf(INT.is_domain_violation), nf(0, 2) + '%']], [1, 2]);
-  const RS = { valid: 'Hợp lệ', raw_withheld: 'Có giá trị thô nhưng bị chặn (độ phủ < 95%)', qc_block: 'Bị chặn sau kiểm định', missed: 'Mốc lỡ', resource_or_input_missing: 'Nguồn hoặc đầu vào thiếu' };
+  const RS = { valid: 'Hợp lệ', raw_withheld: 'Có giá trị thô nhưng bị chặn (độ phủ < 95%)', qc_block: 'Bị chặn sau QC', missed: 'Mốc lỡ', resource_or_input_missing: 'Nguồn hoặc đầu vào thiếu' };
   tbl('t-reasons', ['Lý do', 'CI', 'Tốc độ', 'Thời tiết'], FX.reasons.map(r => [RS[r.reason] || r.reason, nf(r.ci), nf(r.speed), nf(r.weather)]), [1, 2, 3]);
   const A = RET('CI', 'A'), B = RET('CI', 'B'), C = RET('CI', 'C'), sA = RET('Speed', 'A'), sB = RET('Speed', 'B'), sC = RET('Speed', 'C');
   const drop = INT.valid_all_metrics - C.n;
@@ -544,7 +516,7 @@ function fixedTime() {
     { xaxis: { type: 'category', title: { text: 'Mốc đỉnh CI của ngày (ICT)' } }, yaxis: { title: { text: 'Số ngày' }, dtick: 1, gridcolor: K.grid } });
   const lr = {}; for (const r of FX.rank_loo) { const a = lr[r.route] || (lr[r.route] = [99, 0]); a[0] = Math.min(a[0], r.rank); a[1] = Math.max(a[1], r.rank); }
   const rk = FX.ranking.filter(r => r.metric === 'CI').sort((a, b) => a.rank - b.rank);
-  tbl('t-ranking', ['Hạng', 'Hướng', 'CI TB đều ngày', 'SD giữa ngày', 'Ngày đứng đầu', 'Ngày thuộc top 3', 'Hạng khi bỏ 1 ngày', 'Bootstrap thuộc top 3'],
+  tbl('t-ranking', ['Hạng', 'Hướng', 'CI TB đều ngày', 'SD giữa ngày', 'Ngày đứng đầu', 'Ngày thuộc top 3', 'Hạng LOO', 'Bootstrap thuộc top 3'],
     rk.map(r => Object.assign([r.rank, lab(r.route), nf(r.mean, 5), nf(r.sd, 5), `${r.days_top1}/24`, `${r.days_top3}/24`,
       lr[r.route][0] === lr[r.route][1] ? `${lr[r.route][0]}` : `${lr[r.route][0]}–${lr[r.route][1]}`, nf(100 * r.boot_top3, 2) + '%'], { hl: r.route.startsWith('P_d430') })), [0, 2, 3, 4, 5, 6, 7]);
   const pr = EF('CI', 'paired'), ps = EF('Speed', 'paired'), pdy = FX.pair_days.filter(r => r.metric === 'CI');
@@ -559,7 +531,7 @@ function fixedWeek() {
   const row = (m, u, d) => { const e = EF(m, 'week'), p = EF(m, 'week_pct'), w = FX.week.find(r => r.metric === m);
     return [m === 'CI' ? 'CI (0–1)' : 'Tốc độ (km/h)', nf(w.weekday, d), nf(w.weekend, d), sg(e.point, d), iv(e.low, e.high, d), sg(p.point, 2) + '%', iv(p.low, p.high, 2) + '%',
       iv(e.loo_min, e.loo_max, d), `${e.same_sign}/24`, dmy(e.influential)]; };
-  tbl('t-week', ['Chỉ tiêu', '16 ngày thường', '8 ngày cuối tuần', 'Cuối tuần − thường', 'Bootstrap 95%', '% thay đổi', 'Bootstrap 95% (%)', 'Bỏ 1 ngày: min; max', 'Giữ dấu', 'Ngày ảnh hưởng nhất'],
+  tbl('t-week', ['Chỉ tiêu', '16 ngày thường', '8 ngày cuối tuần', 'Cuối tuần − thường', 'Bootstrap 95%', '% thay đổi', 'Bootstrap 95% (%)', 'LOO: min; max', 'Giữ dấu', 'Ngày ảnh hưởng nhất'],
     [row('CI', '', 5), row('Speed', ' km/h', 3)], [1, 2, 3, 4, 5, 6, 7, 8]);
   const ms = { CI: EF('CI', 'week'), Speed: EF('Speed', 'week') };
   tbl('t-seeds', ['Chỉ tiêu', 'Seed', 'Khoảng 95%', 'Chứa 0'],
@@ -599,7 +571,7 @@ function fixedAssoc() {
   plot('c-lag', [
     { x: FX.lags.map(r => r.lag_minutes), y: FX.lags.map(r => r.pearson), name: 'Gộp (thô)', mode: 'lines+markers', line: { color: C1, width: 2 }, marker: { size: 8 }, hovertemplate: '%{x} phút: r = %{y:.3f}<extra>Gộp</extra>' },
     { x: FX.lag_adjusted.map(r => r.lag_minutes), y: FX.lag_adjusted.map(r => r.centered), name: 'Sau điều chỉnh mức nền', mode: 'lines+markers', line: { color: C2, width: 2 }, marker: { size: 8 }, hovertemplate: '%{x} phút: r = %{y:.3f}<extra>Sau điều chỉnh</extra>' }],
-    { xaxis: { title: { text: 'Độ trễ (phút)' }, dtick: 5, gridcolor: K.grid }, yaxis: { title: { text: 'Pearson r' }, range: [0, 1], gridcolor: K.grid } });
+    { xaxis: { title: { text: 'Lag (phút)' }, dtick: 5, gridcolor: K.grid }, yaxis: { title: { text: 'Pearson r' }, range: [0, 1], gridcolor: K.grid } });
   const inf = FX.infra.find(r => r.first === 'signals_km' && r.second === 'CI_daily');
   document.getElementById('d-infra').textContent = `Mỗi điểm là một hướng: Pearson ${nf(inf.pearson, 3)}, Spearman ${nf(inf.spearman, 3)}, 12 hướng trên 8 đường. Quá ít điểm để kết luận về tác động của đèn tín hiệu.`;
   const pts = D.routes.map(r => ({ r, y: (FX.routes.find(x => x.label === r.label) || {}).CI_daily }));
@@ -613,14 +585,14 @@ function fixedAssoc() {
     return Object.assign([VN[v], nf(c.pearson, 3), nf(c.spearman, 3), nf(s.pearson, 3), nf(s.spearman, 3)], { hl: v === 'signals_km' }); }), [1, 2, 3, 4]);
   // ML cố định
   const ml = FX.ml.rows, MN = { RF_selected: 'Random Forest (đã chọn)', B3_hybrid: 'B3 lai αP + (1 − α)H', B2_hist_mean: 'B2 trung bình lịch sử H', B1_fallback: 'B1 giá trị gần nhất P' };
-  const ST = [['OOF', 'Train CV (OOF)'], ['Validation', 'Kiểm định'], ['Test', 'Kiểm tra']], SC = [['t_minus_5', 't − 5'], ['t_minus_10', 't − 10']];
+  const ST = [['OOF', 'Train CV (OOF)'], ['Validation', 'Validation'], ['Test', 'Test']], SC = [['t_minus_5', 't − 5'], ['t_minus_10', 't − 10']];
   const g = (st, sc, m) => ml.find(r => r.stage === st && r.scenario === sc && r.model === m);
   const head = ['Mô hình'].concat(ST.flatMap(([, s]) => SC.map(([, c]) => `${s} ${c}`)));
   const rows = Object.keys(MN).map(m => Object.assign([MN[m]].concat(ST.flatMap(([st]) => SC.map(([sc]) => { const r = g(st, sc, m);
     return `${nf(r.mae, 6)}<br><small>RMSE ${nf(r.rmse, 6)}${r.rf_improvement_pct === null ? '' : ` · RF giảm ${nf(r.rf_improvement_pct, 2)}%`}</small>`; }))), { hl: m === 'RF_selected' }));
   tbl('t-ml', head, rows, [1, 2, 3, 4, 5, 6]);
-  document.getElementById('d-ml').textContent = `Dự báo CI cùng hướng sau 15 phút, dùng dữ liệu đến t − 5 (kịch bản chính) hoặc t − 10 (độ trễ mô phỏng). Ô là MAE, dòng nhỏ là RMSE và mức Random Forest giảm MAE so với phương pháp đó; n: OOF ${nf(g('OOF', 't_minus_5', 'RF_selected').n)} · kiểm định ${nf(g('Validation', 't_minus_5', 'RF_selected').n)} · kiểm tra ${nf(g('Test', 't_minus_5', 'RF_selected').n)} nhãn.`;
-  document.getElementById('d-ml2').textContent = `Bảng cố định từ ml_results.json, không chạy mô hình trong trang. Chia tập theo thời gian: huấn luyện 19/11–03/12, kiểm định 04–09/12, kiểm tra 10–13/12/2026.`;
+  document.getElementById('d-ml').textContent = `Dự báo CI cùng hướng sau 15 phút, dùng dữ liệu đến t − 5 (kịch bản chính) hoặc t − 10 (độ trễ mô phỏng). Ô là MAE, dòng nhỏ là RMSE và mức Random Forest giảm MAE so với phương pháp đó; n: OOF ${nf(g('OOF', 't_minus_5', 'RF_selected').n)} · Validation ${nf(g('Validation', 't_minus_5', 'RF_selected').n)} · Test ${nf(g('Test', 't_minus_5', 'RF_selected').n)} nhãn.`;
+  document.getElementById('d-ml2').textContent = `Bảng cố định từ ml_results.json, không chạy mô hình trong trang. Chia tập theo thời gian: Train 19/11–03/12, Validation 04–09/12, Test 10–13/12/2026.`;
 }
 
 // ---------- đối chiếu KPI ----------
@@ -732,7 +704,7 @@ function setTheme(t, redraw = true) {
 }
 document.getElementById('theme-btn').onclick = () => setTheme(THEME === 'dark' ? 'light' : 'dark');
 { let t = new URLSearchParams(location.search).get('theme'); if (!t) { try { t = localStorage.getItem('hcm-theme'); } catch (e) { t = null; } } setTheme(t, false); }
-initFilters(); fixedText(); fixedSrc(); kiem(); update();
+initFilters(); fixedSrc(); kiem(); update();
 window.__ready = true;
 </script>
 </body>
