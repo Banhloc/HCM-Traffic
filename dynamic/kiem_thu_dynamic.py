@@ -591,15 +591,15 @@ def kiem_nghien_cuu(goi: Path, sessions: Path | None, chrome: str | None, routes
             ktt.kiem_nhap_tep(chrome, html, ok, "nhập JSON vận hành", hop_le, sai)
         finally:
             shutil.rmtree(tmp, ignore_errors=True)
-    ins = ["Phát hiện EDA đã duyệt · Full24", "7.720/9.940", "[17:45; 18:00)", "23/24 ngày", "−9,96% [−15,49%; −4,05%]",
-           "Validation", "RMSE (CI)"] if noi_dung else []
+    # Panel "Phát hiện EDA đã duyệt" đã bỏ khỏi giao diện (toàn chữ, có biểu đồ tương ứng ở bản tĩnh); gói nội dung vẫn được kiểm ở kiem_phat_hien.
+    ins = ["Validation", "RMSE (CI)"] if noi_dung else []
     for q, can in [("scope=research&date=2026-11-26&slot=0", ["RESEARCH FULL24", "Kết quả nghiên cứu Full24", "Cố định", *ins]),
                    ("scope=research&date=2026-12-01&slot=21", ["không gồm ngày này", "Khám phá theo phạm vi · Research"]),
                    ("scope=all&slot=21", ["Mô tả mở rộng", "Tất cả hiện có (26)" if sessions else "Tất cả hiện có"]),
                    *([("scope=operational&date=2026-12-14&slot=21", ["OPERATIONAL", "Research 24 ngày", "research_eligible = false"])] if sessions else [])]:
         t = text_nhin_thay(chrome_dom(chrome, html.as_uri() + "?" + q, 20000, True))
         ok(N, f"file:// chặn mạng, {q}: nhãn đúng, không LIVE/SYNTHETIC/tọa độ/NaN",
-           all(x in t for x in can) and "không phải LIVE" in t and "SYNTHETIC DEMO" not in t and "->" not in t
+           all(x in t for x in can) and "Phát hiện EDA đã duyệt" not in t and "không phải LIVE" in t and "SYNTHETIC DEMO" not in t and "->" not in t
            and "NaN" not in t and "undefined" not in t, [x for x in can if x not in t] or t[:160])
     if sessions:
         pv = Provider(fixtures, "--research", str(goi), "--sessions", str(sessions), "--routes", str(routes), "--replay-date", "2026-12-14",
