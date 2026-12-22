@@ -454,7 +454,7 @@ body[data-tab="data"] #r-scope button[data-v="demo"] { display: none; }
   </section>
   <section id="ml-sum" hidden>
     <div class="mlk" id="ml-kpis"></div>
-    <div class="card" style="margin-top:20px"><h2>MAE trên phần Test theo phương pháp</h2><p class="desc">Sai số tuyệt đối trung bình của từng phương pháp ở hai độ trễ. Thấp hơn là tốt hơn.</p><div class="chart" id="c-ml"></div></div>
+    <div class="card" style="margin-top:20px"><h2>MAE trên phần Test theo phương pháp</h2><p class="desc">MAE của từng phương pháp ở hai độ trễ t − 5 và t − 10. Thấp hơn là tốt hơn.</p><div class="chart" id="c-ml"></div></div>
   </section>
   <section class="grid g-2" id="fixed" hidden>
     <div class="card" id="fx-res"><div class="hd2"><div><h2>Kết quả nghiên cứu Full24</h2><p class="desc">Số liệu chính thức của báo cáo, không đổi theo bộ lọc.</p></div><span class="fixchip">Cố định</span></div><div id="fx-res-body"></div></div>
@@ -478,7 +478,7 @@ const SLOTS = Array.from({ length: 37 }, (_, i) => { const m = 16 * 60 + 5 * i; 
 const TZ = 'Asia/Ho_Chi_Minh';
 const MODES = ['SYNTHETIC', 'REPLAY', 'SNAPSHOT', 'LIVE'], STATUS = ['COMPLETE', 'PARTIAL', 'NO_DATA', 'ERROR'], FSTATES = ['FRESH', 'DELAYED', 'STALE', 'UNKNOWN'];
 const MISSING = ['MISSING_CAPTURE', 'PARTIAL_CAPTURE', 'INVALID_QC', 'WEATHER_UNAVAILABLE', 'NO_SOURCE', 'UNKNOWN'];
-const MISSING_VI = { MISSING_CAPTURE: 'Không thu được', PARTIAL_CAPTURE: 'Thu thiếu một phần', INVALID_QC: 'Không qua kiểm định', WEATHER_UNAVAILABLE: 'Thiếu thời tiết', NO_SOURCE: 'Không có nguồn', UNKNOWN: 'Chưa rõ lý do' };
+const MISSING_VI = { MISSING_CAPTURE: 'Không thu được', PARTIAL_CAPTURE: 'Thu thiếu một phần', INVALID_QC: 'Không qua QC', WEATHER_UNAVAILABLE: 'Thiếu thời tiết', NO_SOURCE: 'Không có nguồn', UNKNOWN: 'Chưa rõ lý do' };
 const ISO_RE = /^(\d{4}-\d{2}-\d{2})T(\d{2}):(\d{2}):(\d{2})(\.\d{1,6})?\+07:00$/;
 const Q = new URLSearchParams(location.search);
 const POLL_MS = Math.round(1000 * Math.min(300, Math.max(Q.has('test') ? 0.2 : 5, Number(Q.get('poll')) || CFG.poll_seconds || 60)));
@@ -505,7 +505,7 @@ const ICON = {
 const STATE_ICON = { LIVE: '<span class="dot"></span>', SNAPSHOT: '<span class="dot"></span>', CONNECTING: '<span class="dot"></span>',
   DELAYED: ICON.warn, STALE: ICON.warn, OFFLINE: ICON.warn, ERROR: ICON.warn, NODATA: ICON.none,
   REPLAY: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg>' };
-const STATE_VI = { LIVE: 'LIVE', SNAPSHOT: 'SNAPSHOT', DELAYED: 'DELAYED · trễ', STALE: 'STALE · dữ liệu cũ', REPLAY: 'REPLAY · phát lại', OFFLINE: 'OFFLINE · mất kết nối',
+const STATE_VI = { LIVE: 'LIVE', SNAPSHOT: 'SNAPSHOT', DELAYED: 'DELAYED', STALE: 'STALE · dữ liệu cũ', REPLAY: 'REPLAY', OFFLINE: 'OFFLINE · mất kết nối',
   ERROR: 'ERROR · lỗi nguồn', NODATA: 'NO DATA · không có dữ liệu', CONNECTING: 'ĐANG KẾT NỐI' };
 
 // ============================================================ tiện ích
