@@ -315,7 +315,6 @@ html[data-theme="dark"] .pass { color: #7ff0c6; } html[data-theme="dark"] .fail 
       <h2>Danh mục 12 hướng tuyến</h2>
       <p class="desc">Thuộc tính tĩnh từ OpenStreetMap. Tên hiển thị gồm tên đường, 4 ký tự đầu của mã hướng và chiều.</p>
       <table id="t-routes"></table>
-      <p class="desc" style="margin-top:10px" id="build"></p>
     </div>
   </section>
 </main>
@@ -700,7 +699,6 @@ function fixedSrc() {
   tbl('t-routes', ['Hướng', 'Đường', 'Loại đường (OSM)', 'Dài (m)', 'Làn TB', 'Nút giao', 'Đèn tín hiệu', 'Đèn/km'],
     D.routes.map(r => [r.label, r.road, r.type, nf(r.len, 1), nf(r.lanes, 2), r.junctions, r.signals, nf(r.signals_km, 3)]), [3, 4, 5, 6, 7]);
   const m = D.meta;
-  document.getElementById('build').innerHTML = `Bộ dữ liệu <code>${m.dataset}</code>, tạo ${m.generated_at}, input <code>${m.input.slice(0, 16)}…</code>. Dựng ${m.built_at} từ mã nguồn <code>${m.built_from}</code>. Gói đầu vào: ${m.nguon.join(' · ')}.`;
   document.getElementById('ver').textContent = m.dataset;
   document.getElementById('foot').textContent = 'Nguồn dữ liệu (TomTom Traffic Flow, Open-Meteo, © OpenStreetMap contributors) và phạm vi nghiên cứu (24 ngày · 12 hướng).';
 }
