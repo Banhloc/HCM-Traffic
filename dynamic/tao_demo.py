@@ -139,7 +139,9 @@ def build(fixtures: Path, routes: Path, out: Path, poll: int = 60, sessions: Pat
         "catalogs": {"DEMO": demo, "main12": main12},
         "sessions": (rs["sessions"] if rs else []) + obs + [dict(replay, label="fixture replay_session (SYNTHETIC)")],
         "research": None if not rs else {k: rs[k] for k in ("ref", "loo", "kpis", "ml", "routes", "manifest", "counts")}
-        | {"source": rs["moc"], "operational_allow": list(gn.NGAY_VAN_HANH), "insights": ins},
+        | {"source": rs["moc"], "operational_allow": list(gn.NGAY_VAN_HANH)}
+        # Chỉ thêm khóa khi có gói nội dung: giữ khối research trùng hash FROZEN của operational_sync (Kiên)
+        | ({"insights": ins} if ins else {}),
         "historical": hist,
         "poll_seconds": max(30, min(60, poll)),
         "build": {"built_from": f"dynamic/tao_demo.py @ {git_head()} · {datetime.now().astimezone().strftime('%d/%m/%Y %H:%M')}",
